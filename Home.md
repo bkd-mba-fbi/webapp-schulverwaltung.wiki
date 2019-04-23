@@ -9,3 +9,11 @@ https://invis.io/43R2EY8F7DX
 
 Desktop v4 (Absenzen bearbeiten & Absenzen auswerten)
 https://invis.io/KER2VK1XJ6A
+
+# Entwicklung
+
+- Der neueste Stand ist im `master` Branch abgebildet
+- Wir verwenden Feature-Branches (`feature/123-short-description` resp. `bug/123-short-description`)
+- Die EntwicklerInnen schieben das Issue in die Spalte _In progress_
+- Ist das Issue fertig umgesetzt, wird es in die Spalte _Review_ gezogen und im Team reviewed.
+- Danach wird der Feature Branch in den `master` gemerged und das Issue in die Spalte _Implemented_ gezogen. Es ist nun bereit zur Abnahme.
