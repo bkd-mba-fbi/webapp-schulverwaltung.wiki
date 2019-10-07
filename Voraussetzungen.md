@@ -5,3 +5,8 @@ integriert (z.B. EventoWeb).
 * Das Routing ist «hash-based» (z.B. #/praesenzkontrolle). Somit können einzelne Features auch direkt verlinkt werden.
 * [CLX.Evento](https://www.swisslearninghub.com/produkte/evento/) ist in einer Version verfügbar, die den Scope Tutoring unterstützt.
 * OAuth und Rest API sind vom Client, der das Modul ausführt, erreichbar.
+* Das Modul ist zweisprachig; Umsetzung in `ngx-translate` gemäss folgender Prioritäten:
+  1. HTML lang Attribut (de oder fr)
+  2. "uiCulture" Wert im localStorage
+  3. Browsersprache
+  4. Defaultsprache Deutsch
