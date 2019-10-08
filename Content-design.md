@@ -44,11 +44,15 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * Abwesend (rot): `PresenceTypes.isAbsence=1 || PresenceTypes.IsDispensation=1 || PresenceTypes.IsHalfDay=1`
 * Verspätung (orange): `PresenceTypes.IsIncident=1 && PresenceTypes.Id=<Id des PresenceTypes Verspätung aus settings.js>`
 * Anwesend (grün): alle anderen PresenceTypes oder kein PresenceTypes
-* Präsenzstatuswechsel
+* Präsenzstatuswechsel: Anwesend -> Abwesend -> Verspätung -> Anwesend etc.
   * Anwesend: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === null && LessonPresences.ConfirmationStateId === null || PresenceTypes.IsComment`
   * Abwesend: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === 11 && LessonPresences.ConfirmationStateId === 219`
   * Verspätung: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === 20`
   * Andere: Statuswechsel NICHT erlaubt -> `PresenceTypes.Designation` und entsprechende Notifikation anzeigen
+  * Workaround null value set ConfirmationValue [#77](https://github.com/erz-mba-fbi/absenzenmanagement/issues/77)
+    * Anwesend auf Abwesend PUT /LessonPresences/Edit Body `{"LessonIds":[ids],"PersonIds":[ids],"PresenceTypeId":settings.absencePresenceTypeId, ConfirmationValue":settings.unconfirmedAbsenceStateId}`
+    * Abwesend auf Verspätet PUT /LessonPresences/Edit Body `{"LessonIds":[ids],"PersonIds":[ids],"PresenceTypeId":settings.latePresenceTypeId}`
+    * Verspätet auf Anwesend PUT /LessonPresences/Reset Body `{"LessonIds":[ids],"PersonIds":[ids]}`
   * Think Time 3 Sekunden (via Debouncing [#10](https://github.com/erz-mba-fbi/absenzenmanagement/issues/10)?)
   * evtl. Ergänzungen aus [#49](https://github.com/erz-mba-fbi/absenzenmanagement/issues/49)
 
@@ -92,7 +96,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * `ClassTeacherRole` wenn `HasStudyCourceConfirmationCode==true`
 * Zugriff: Fach- oder Klassenlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben.
 * Anlass-Code "STG: Bestätigung der Absenzen durch Klassenlehrkraft"
-* Scrollposition wird wiederhergestellt beim Wechsel vom Detail und Bearbeiten auf die Liste sowie beim Wechsel vom Bearbeiten auf das Detail
+* Scrollposition wird wiederhergestellt beim Wechsel vom Detail und von Bearbeiten auf die Liste sowie beim Wechsel vom Bearbeiten auf das Detail
 * Sortierung
   * Sort1 nach Name (A-Z), Sort2 nach Datum (älteste Absenz zuerst) (Default)
   * Sort1 nach Name (Z-A), Sort2 nach Datum (älteste Absenz zuerst)
