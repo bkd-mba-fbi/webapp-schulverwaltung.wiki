@@ -31,7 +31,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 
 **Liste der Lernenden**
 * `LessonPresences.StudentFullName` Nachname Vornamen; Sortierung A-Z
-* `LessonPresences` beinhalten alle Lernenden, unabhängig vom Status -> Einschränkung der View `qryBrn_Bus_Praesenzinformation` auf Lektionen von Anmeldungen mit OK-Status
+* `LessonPresences` beinhalten alle Lernenden, unabhängig vom Status (Hinweis: Einschränkung auf Lektionen von Anmeldungen mit OK-Status)
 * Gruppierung der Liste nach `LessonRef.Id`
 
 **Lektionen**
