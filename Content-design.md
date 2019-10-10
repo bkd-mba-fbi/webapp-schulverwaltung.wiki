@@ -4,7 +4,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
 * [Auswertung](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#auswertung)
 ***
-### Präsenzkontrolle
+## Präsenzkontrolle
 * Endpunkte
   * `GET /LessonPresences/Today`
   * `GET /PresenceTypes`
@@ -12,7 +12,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
 * Scrollposition wird wiederhergestellt beim Wechsel vom Profil und Kommentar auf die Liste
 
-**Switcher**
+### Switcher
 * Anzeige der aktuellen bzw. der nächsten Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
 * Wenn keine vorherige bzw. nächste Lektion vorhanden ist, erscheint eine entsprechende Notifikation und der/die Pfeile sind disabled
 * Kalender: Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
@@ -21,7 +21,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
 * Laden der LessonPresences eines beliebigen Tags über Filter `/LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
 
-**Weitere Elemente**
+### Weitere Elemente
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
 * Fotoansicht (Default beim Laden) und Listenansicht
   * Fotos rechteckig 4:3
@@ -29,16 +29,16 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * Anordnung der Kacheln von links nach rechts und von oben nach unten (Listenansicht: 1 Zeile pro Person)
 * Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
 
-**Liste der Lernenden**
+### Liste der Lernenden
 * `LessonPresences.StudentFullName` Nachname Vornamen; Sortierung A-Z
 * `LessonPresences` beinhalten alle Lernenden, unabhängig vom Status (Hinweis: Einschränkung auf Lektionen von Anmeldungen mit OK-Status)
 * Gruppierung der Liste nach `LessonRef.Id`
 
-**Lektionen**
+### Lektionen
 * Blocklektionen: gleicher Anlass === `LessonPresences.EventRef.Id`; nicht für Kommentarerfassung
 * `LessonPresences.WasAbsentInPrecedingLesson` in Vorlektion abwesend, nur für `/LessonPresences/Today`
 
-**Präsenzstatus**
+### Präsenzstatus
 * `LessonPresence.PresenceTypeRef.Id == PresenceTypes.Id &&` Mapping zum Status
 * `PresenceTypes.Designation` Statusname; wird angezeigt, wenn Statuswechsel nicht möglich (`PresenceTypes.IsDispensation=1`, `PresenceTypes.IsHalfDay=1` oder mit Grund entschuldigte `PresenceTypes.IsAbsence=1`)
 * Abwesend (rot): `PresenceTypes.isAbsence=1 || PresenceTypes.IsDispensation=1 || PresenceTypes.IsHalfDay=1`
@@ -56,7 +56,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * Think Time 3 Sekunden (via Debouncing [#10](https://github.com/erz-mba-fbi/absenzenmanagement/issues/10)?)
   * evtl. Ergänzungen aus [#49](https://github.com/erz-mba-fbi/absenzenmanagement/issues/49)
 
-**Kommentar**
+### Kommentar
 * `LessonPresences.Comment` wird angezeigt bei folgenden Einträgen:
   * Abwesend
   * Verspätung
@@ -64,7 +64,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * Eingabe von max. 255 Zeichen
 * Darstellung einzeilig und ellipsiert (...)
 
-**Lernenden-Profil**
+### Lernenden-Profil
 * `/Students` bei Klick auf Foto oder Namen
   * `Students.FullName` Nachname Vornamen
   * `Students.Birthdate` Geburtsdatum
@@ -88,29 +88,104 @@ Das Modul besteht aus 4 Arbeitsgebieten:
     * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
     * `Persons.DisplayEmail` E-Mail
 ***
-### Offene Absenzen
+## Offene Absenzen
 * Endpunkte
-  * `GET /LessonPresences/?filter.TypeRef==11&ConfirmationStateId==219&filter.HasStudyCourceConfirmationCode==true/false`
+    * `GET /LessonPresences/?
+filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/false`
+    * `GET /DropDownItems/AbsenceConfirmationStates`
+    * `GET /PresenceTypes/`
 * X-Role-Restriction:
-  * `LessonTeacherRole` wenn `HasStudyCourceConfirmationCode==false`
-  * `ClassTeacherRole` wenn `HasStudyCourceConfirmationCode==true`
-* Zugriff: Fach- oder Klassenlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben.
-* Anlass-Code "STG: Bestätigung der Absenzen durch Klassenlehrkraft"
+  * `LessonTeacherRole` wenn `HasStudyCourceConfirmationCode==false` -> Fachlehrkräfte, die als Ressource erfasst sind
+  * `ClassTeacherRole` wenn `HasStudyCourceConfirmationCode==true` -> Klassenlehrkräfte, die als Ressource erfasst sind
 * Scrollposition wird wiederhergestellt beim Wechsel vom Detail und von Bearbeiten auf die Liste sowie beim Wechsel vom Bearbeiten auf das Detail
-* Sortierung
-  * Sort1 nach Name (A-Z), Sort2 nach Datum (älteste Absenz zuerst) (Default)
-  * Sort1 nach Name (Z-A), Sort2 nach Datum (älteste Absenz zuerst)
-  * Sort1 nach Name (A-Z), Sort2 nach Datum (neuste Absenz zuerst)
-* Pro Lernende und Tag wird 1 Eintrag angezeigt
 
-***
-### Absenzen bearbeiten (suchen, erfassen, löschen)
+### Liste
+* Sind keine Einträge vorhanden, wird ein entsprechender Text angezeigt
+* Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
+* Sortierung
+  * `Sort1` nach Name (A-Z), `Sort2` nach Datum (älteste Absenz zuerst) (Default)
+  * `Sort1` nach Name (Z-A), `Sort2` nach Datum (älteste Absenz zuerst)
+  * `Sort1` nach Name (A-Z), `Sort2` nach Datum (neuste Absenz zuerst)
+* Pro Lernende und Tag wird 1 Eintrag angezeigt
+* Sobald mind. 1 Absenz ausgewählt wurde, kann die Aktion "Bearbeiten erfolgen"
+* Bei Klick auf "Bearbeiten" (Icon Bleistift) kommt der Dialog zur Bestätigung der Absenz
+* Bei Klick auf den Namen kommt der Detail-Dialog zu den abwesenden Lektionen
+
+### Detail
+* Detail der Lektion(en) wird angezeigt: 
+* Vorhandener Kommentar wird angezeigt
+* Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
+* Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
+
+### Bearbeiten
+* Auswahl entschuldigt oder unentschuldigt
+* `ConfirmationValue` Id des `AbsenceConfirmationState` aus Dropdown bei "entschuldigt", `null` bei "unentschuldigt"
+* Dropdown:
+  * Sortierung nach `Sort`
+  * `/PresenceTypes/?filter.NeedsConfirmation==true&filter.IsAbsence==true&filter.Active==true`
+* Der Kommentar wird nicht mitgegeben, damit er nicht überschrieben wird
+
+## Absenzen bearbeiten (suchen, erfassen, löschen)
+* Endpunkte
+  * `GET /PresenceTypes/`
+  * `GET /DropDownItems/AbsenceConfirmationStates`
+  * `GET /Students`
+  * `GET /LessonPresences/`
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
   * Absenzen-Administrator/in: alle Lektionen aller Lernenden
+
+### Suchkriterien
+* Mind. 1 Feld muss einen Wert haben, damit die Suche durchgeführt werden kann 
+* Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
+* Kriterien mit Dropdowns:
+  * Name `GET /Students?filter.FullName=~*john*`
+  * Fach `GET /ModuleInstances?filter.Designation=~*math*`
+  * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
+  * Datum von
+  * Datum bis
+  * Weitere Kriterien
+    * Grund `GET /PresenceTypes?filter.IsComment==false&filter.Active==true`, Sortierung nach `Sort`
+    * Status `GET /DropDownItems/AbsenceConfirmation`, Sortierung nach `Value`
+
+### Tabelle
+* Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
+* Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
+* Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
+* Bei Klick auf "Bearbeiten" (Icon Bleistift) kommt der Dialog zur Bearbeitung der Präsenzinformation
+* Spalten:
+  * Präsenz: siehe [Präsenzstatus](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzstatus)
+  * `StudentFullName`; `EventDesignation`, `StudyClassNumber` Name; Fach, Klasse
+  * `LessonDateTimeFrom` - `LessonDateTimeTo` Zeit (Teil)
+  * `ConfirmationStateId` -> `DropDownItems/AbsenceConfirmationStates.Value` Status
+  * `TypeRef` -> `PresenceTypes.Designation`; `Comment` Grund; Kommentar
+  * `LessonDateTimeFrom` - `LessonDateTimeTo` Datum (Teil)
+  * `TeacherInformation` Lehrkraft
+
+### Bearbeiten
+* Absenz Dropdown
+    * Sortierung nach `Sort`
+    * Dropdown `/PresenceTypes/?filter.NeedsConfirmation==true&filter.IsAbsence==true&filter.Active==true`
+      oder [#26](https://github.com/erz-mba-fbi/absenzenmanagement/issues/26) `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
+
+**Bulk requests**
+* Absenz:
+  * entschuldigt: `/LessonPresences/Edit` mit `PresenceTypeId: Id des ausgewählten PresenceType im Dropdown`, `ConfirmationValue: settings.excusedAbsenceStateID`
+  * unentschuldigt: `/LessonPresences/Edit` mit `PresenceTypeId: settings.absencePresenceType`, `ConfirmationValue: settings.unexcusedAbsenceStateID`
+  * zu bestätigen: `/LessonPresences/Edit` mit `PresenceTypeId: settings.absencePresenceType`, `ConfirmationValue: settings.unconfirmedAbsenceStateID`
+* Dispensation: `/LessonPresences/Edit` mit `PresenceTypeId: settings.dispensationPresenceTypeID`, `ConfirmationValue: null`
+* Freier Halbtag: `/LessonPresences/Edit` mit `PresenceTypeId: settings.halfdayPresenceTypeID`, `ConfirmationValue: null`
+* Verspätung: `/LessonPresences/Edit` mit `PresenceTypeId: settings.latePresenceTypeID`, `ConfirmationValue: null`
+* Anwesend: `LessonPresences/Reset` mit `WithComment: false`
+* Kommentare werden nicht angezeigt, werden aber bei Statuswechseln mitgenommen
+
 ***
 ### Auswertung
+* Endpunkte
+  * `GET /Students`
+  * `GET /DropDownItems/AbsenceConfirmationStates`
+  * `GET /LessonPresences/Statistics`
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
