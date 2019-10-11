@@ -155,13 +155,22 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
 * Bei Klick auf "Bearbeiten" (Icon Bleistift) kommt der Dialog zur Bearbeitung der Präsenzinformation
 * Spalten:
-  * Präsenz: siehe [Präsenzstatus](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzstatus)
+  * Präsenz: siehe [Präsenzkontrolle - Präsenzstatus](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzstatus)
   * `StudentFullName`; `EventDesignation`, `StudyClassNumber` Name; Fach, Klasse
   * `LessonDateTimeFrom` - `LessonDateTimeTo` Zeit (Teil)
   * `ConfirmationStateId` -> `DropDownItems/AbsenceConfirmationStates.Value` Status
   * `TypeRef` -> `PresenceTypes.Designation`; `Comment` Grund; Kommentar
   * `LessonDateTimeFrom` - `LessonDateTimeTo` Datum (Teil)
   * `TeacherInformation` Lehrkraft
+* Paginierung
+  * Defaultwert für `limit` in `settings.js`
+  * Beim Herunterscrollen zum Seitenende wird automatisch die nächste Page geladen
+  * Spinner angezeigt
+  * Als Anzahl "x Resultate" wird das X-Pagination-Total angezeigt (damit man sieht, dass beim "Alle Auswählen" nur die sichtbaren Einträge ausgewählt werden)
+  * Responses, welche eingeschränkt wurden, enthalten folgende Header:
+    * `X-Pagination-Offset` Offset welcher für die Anfrage angewandt wurde
+    * `X-Pagination-Limit` Limit welches für die Anfrage angewandt wurde. Das Limit spiegelt nicht zwingend die Anzahl Einträge in der Response wieder, sonder lediglich die angefragte Einschränkung. Es ist also möglich dass Offset + Limit das Total übersteigt.
+    * `X-Pagination-Total` Totale Anzahl Einträge welche auf dem Server vorhanden sind. Dieser Response Header wird nur angegeben wenn im Request Header X-Pagination-Total: on übergeben wird.
 
 ### Bearbeiten
 * Absenz Dropdown
@@ -181,12 +190,32 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Kommentare werden nicht angezeigt, werden aber bei Statuswechseln mitgenommen
 
 ***
-### Auswertung
+## Auswertung
 * Endpunkte
   * `GET /Students`
-  * `GET /DropDownItems/AbsenceConfirmationStates`
   * `GET /LessonPresences/Statistics`
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
   * Absenzen-Administrator/in: alle Lektionen aller Lernenden
+
+### Suchkriterien
+* Mind. 1 Feld muss einen Wert haben, damit die Suche durchgeführt werden kann 
+* Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
+* Kriterien mit Dropdowns:
+  * Name `GET /Students?filter.FullName=~*john*`
+  * Fach `GET /ModuleInstances?filter.Designation=~*math*`
+  * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
+
+### Tabelle
+* Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
+* Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
+* Spalten:
+  * `StudentFullName` Name
+  * `TotalAbsences` Total
+  * `TotalAbsencesValidExcuse` Entschuldigt
+  * `TotalAbsencesWithoutExcuse` Unentschuldigt
+  * `TotalAbsencesUnconfirmed` Offen
+  * `TotalIncidents` Verspätung
+  * `TotalHalfDays` Halbtage
+* Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
