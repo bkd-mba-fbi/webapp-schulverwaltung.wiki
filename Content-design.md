@@ -178,8 +178,7 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 ### Bearbeiten
 * Absenz Dropdown
     * Sortierung nach `Sort`
-    * Dropdown `/PresenceTypes/?filter.NeedsConfirmation==true&filter.IsAbsence==true&filter.Active==true`
-      oder [#26](https://github.com/erz-mba-fbi/absenzenmanagement/issues/26) `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
+    * Dropdown `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
 
 **Bulk requests**
 * Absenz:
