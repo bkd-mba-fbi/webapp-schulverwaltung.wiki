@@ -6,9 +6,11 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 ***
 ## Präsenzkontrolle
 * Endpunkte
-  * `GET /LessonPresences/Today`
+  * Wenn Datum heute ist: `GET /LessonPresences/Today`
+  * Bei beliebigem Datum: `GET /LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
   * `GET /PresenceTypes`
   * `GET /Students`, `/Students/{{id}}/LegalRepresentatives`, `/Students/{{id}}/ApprenticeshipContract/Current`
+  * `GET /Files/personPictures/{{studentId}}?token={{accessToken}}`
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
 * Scrollposition wird wiederhergestellt beim Wechsel vom Profil und Kommentar auf die Liste
 
@@ -17,17 +19,17 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * Wenn keine vorherige bzw. nächste Lektion vorhanden ist, erscheint eine entsprechende Notifikation und der/die Pfeile sind disabled
 * Kalender: Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
 * `LessonPresences.EventDesignation` Name der Lektion
+* `LessonPresences.StudyClassNumber` Klassennummer
 * `LessonPresences.LessonDateTimeFrom` Datum der Lektion (Datumteil)
 * `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
-* Laden der LessonPresences eines beliebigen Tags über Filter `/LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
 
 ### Weitere Elemente
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
 * Fotoansicht (Default beim Laden) und Listenansicht
   * Fotos rechteckig 4:3
-  * falls kein Foto: 404 und Anzeige eines Platzhalters
+  * falls kein Foto: Platzhalterbild wird angezeigt (das Fallback geschieht über die Angabe einer zweiten URL beim `background-image`).
   * Anordnung der Kacheln von links nach rechts und von oben nach unten (Listenansicht: 1 Zeile pro Person)
-* Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
+* Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe
 
 ### Liste der Lernenden
 * `LessonPresences.StudentFullName` Nachname Vornamen; Sortierung A-Z
@@ -35,32 +37,33 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * Gruppierung der Liste nach `LessonRef.Id`
 
 ### Lektionen
-* Blocklektionen: gleicher Anlass === `LessonPresences.EventRef.Id`; nicht für Kommentarerfassung
+* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Nicht für Kommentarerfassung.
 * `LessonPresences.WasAbsentInPrecedingLesson` in Vorlektion abwesend, nur für `/LessonPresences/Today`
 
 ### Präsenzstatus
-* `LessonPresence.PresenceTypeRef.Id == PresenceTypes.Id &&` Mapping zum Status
-* `PresenceTypes.Designation` Statusname; wird angezeigt, wenn Statuswechsel nicht möglich (`PresenceTypes.IsDispensation=1`, `PresenceTypes.IsHalfDay=1` oder mit Grund entschuldigte `PresenceTypes.IsAbsence=1`)
-* Abwesend (rot): `PresenceTypes.isAbsence=1 || PresenceTypes.IsDispensation=1 || PresenceTypes.IsHalfDay=1`
-* Verspätung (orange): `PresenceTypes.IsIncident=1 && PresenceTypes.Id=<Id des PresenceTypes Verspätung aus settings.js>`
-* Anwesend (grün): alle anderen PresenceTypes oder kein PresenceTypes
-* Präsenzstatuswechsel: Anwesend -> Abwesend -> Verspätung -> Anwesend etc.
-  * Anwesend: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === null && LessonPresences.ConfirmationStateId === null || PresenceTypes.IsComment`
-  * Abwesend: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === 11 && LessonPresences.ConfirmationStateId === 219`
-  * Verspätung: Statuswechsel erlaubt -> `LessonPresences.TypeRef.Id === 20`
-  * Andere: Statuswechsel NICHT erlaubt -> `PresenceTypes.Designation` und entsprechende Notifikation anzeigen
-  * Workaround null value set ConfirmationValue [#77](https://github.com/erz-mba-fbi/absenzenmanagement/issues/77)
-    * Anwesend auf Abwesend PUT /LessonPresences/Edit Body `{"LessonIds":[ids],"PersonIds":[ids],"PresenceTypeId":settings.absencePresenceTypeId, ConfirmationValue":settings.unconfirmedAbsenceStateId}`
-    * Abwesend auf Verspätet PUT /LessonPresences/Edit Body `{"LessonIds":[ids],"PersonIds":[ids],"PresenceTypeId":settings.latePresenceTypeId}`
-    * Verspätet auf Anwesend PUT /LessonPresences/Reset Body `{"LessonIds":[ids],"PersonIds":[ids]}`
-  * Think Time 3 Sekunden (via Debouncing [#10](https://github.com/erz-mba-fbi/absenzenmanagement/issues/10)?)
-  * evtl. Ergänzungen aus [#49](https://github.com/erz-mba-fbi/absenzenmanagement/issues/49)
+* `LessonPresence.PresenceTypeRef.Id == PresenceTypes.Id` Mapping zum Status
+* Status Anzeige
+  * Abwesend (rot): `PresenceTypes.isAbsence || PresenceTypes.IsDispensation || PresenceTypes.IsHalfDay`
+  * Verspätung (orange): `PresenceTypes.Id === settings.latePresenceTypeId`
+  * Anwesend (grün): alle anderen PresenceTypes oder kein PresenceType
+* Statuswechsel ist zirkulär: Anwesend -> Abwesend -> Verspätung -> Anwesend etc.
+* Ein Statuswechsel ist erlaubt, wenn eine der folgenden Bedingungen erfüllt ist:
+  * Kein PresenceType und `LessonPresences.ConfirmationStateId === null`
+  * Kommentar (`PresenceTypes.IsComment`)
+  * Default Absenz (`PresenceType.Id === settings.absencePresenceTypeId`) und `LessonPresences.ConfirmationStateId === settings.unconfirmedAbsenceStateId`
+  * Verspätet (analog Anzeige)
+* `PresenceTypes.Designation` Statusname, wird nur angezeigt wenn ein Statuswechsel nicht erlaubt ist.
+* Workaround für `PUT /LessonPresences/Edit`:
+  * Wenn `PresencesType.Id === settings.absencePresenceTypeId`: `ConfirmationValue=settings.unconfirmedAbsenceStateId`
+  * Sonst: `ConfirmationValue` wird nicht mitgeschickt
+* Beim Statuswechsel gibt es ein Debouncing von 3 Sekunden. Alle Statusänderungen (über mehrere Schüler hinweg) werden also gesammelt und erst bei einer Inaktivität von 3 Sekunden ausgeführt.
+  * Der Statuswechsel wird optimistisch gerendert, d.h. ist gleich nach dem Klick sichtbar. Bei einem Fehler wird auf den vorherigen Status zurückgesetzt.
+  * Bei einem Statuswechsel des gleichen Schülers von Anwesend auf Verspätet (mit zwei Klicks innerhalb 3 Sekunden), wird nur ein Request ausgeführt.
+  * Bei einem Statuswechsel von unterschiedlichen Schülern (mit mehreren Klick, mit Pause < 3 Sekunden) werden die nötigen Requests nach `LessonId` gruppiert ausgeführt.
+  * Dieses Feature kommt allerdings Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
 
 ### Kommentar
-* `LessonPresences.Comment` wird angezeigt bei folgenden Einträgen:
-  * Abwesend
-  * Verspätung
-  * Anwesend und/oder `PresenceType.IsComment=1`
+* `LessonPresences.Comment` wird angezeigt wenn ein Statuswechsel erlaubt ist.
 * Eingabe von max. 255 Zeichen
 * Darstellung einzeilig und ellipsiert (...)
 
