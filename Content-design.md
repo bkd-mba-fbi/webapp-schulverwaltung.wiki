@@ -181,6 +181,9 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
     * Dropdown `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
 
 **Bulk requests**
+
+Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,7395495,7395496],"PersonIds":[41001],"AbsenceTypeId":12,"ConfirmationValue":220}`
+
 * Absenz:
   * entschuldigt: `/LessonPresences/Edit` mit `PresenceTypeId: Id des ausgewählten PresenceType im Dropdown`, `ConfirmationValue: settings.excusedAbsenceStateID`
   * unentschuldigt: `/LessonPresences/Edit` mit `PresenceTypeId: settings.absencePresenceType`, `ConfirmationValue: settings.unexcusedAbsenceStateID`
