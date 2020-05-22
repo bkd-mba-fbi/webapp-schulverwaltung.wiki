@@ -71,7 +71,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * `/Students` bei Klick auf Foto oder Namen
   * `Students.FullName` Nachname Vornamen
   * `Students.Birthdate` Geburtsdatum
-  * `Students.Gender` Geschlecht unterstützt werden M, F und X (X wurde kürzlich für das Geschlecht Divers eingeführt).
+  * `Students.Gender` Geschlecht: Unterstützt werden M, F und X (X steht für das Geschlecht Divers)
   * `Students.AddressLine1`, `Students.AddressLine2`, `Students.PostalCode`, `Students.Location` Adresse
   * `Students.PhonePrivate`, `Students.PhoneMobile` Telefon
   * `Students.DisplayEmail` E-Mail
