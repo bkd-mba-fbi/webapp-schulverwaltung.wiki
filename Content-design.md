@@ -90,6 +90,11 @@ Das Modul besteht aus 4 Arbeitsgebieten:
     * `Persons.LastName` `Persons.FirstName` Name
     * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
     * `Persons.DisplayEmail` E-Mail
+
+### Query-String (Parameter)
+* `date=yyyy-mm-dd`
+* `lesson={lessonId}`
+* `viewMode=grid` oder `list`
 ***
 ## Offene Absenzen
 * Endpunkte
