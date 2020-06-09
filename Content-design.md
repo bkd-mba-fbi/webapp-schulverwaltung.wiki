@@ -104,7 +104,8 @@ Das Modul besteht aus 4 Arbeitsgebieten:
     * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
     * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
 * Rubrik Offene Absenzen: Gleich geladen wie im Arbeitsgebiet [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
-  * Bearbeiten (Icon Bleistift):
+  * Bearbeiten via Icon Bleistift
+  * Nach Bearbeitung zurück auf Lernenden-Profil
 * Rubrik Entschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.excusedAbsenceStateId}`
 * Rubrik Unentschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.unexcusedAbsenceStateId}`
 * Rubrik Vorfälle: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=;{Id von allen /PresenceTypes welche IsIncident:true haben}`
