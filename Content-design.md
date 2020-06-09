@@ -16,7 +16,9 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 
 ### Switcher
 * Anzeige der aktuellen bzw. der nächsten Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
-* Wenn keine vorherige bzw. nächste Lektion vorhanden ist, erscheint eine entsprechende Notifikation und der/die Pfeile sind disabled
+* Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown grau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein.
+  * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.StudyClassNumber`
+  * Zeile 2: `LessonPresences.EventDesignation`
 * Kalender: Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
 * `LessonPresences.EventDesignation` Name der Lektion
 * `LessonPresences.StudyClassNumber` Klassennummer
@@ -37,7 +39,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
 * Gruppierung der Liste nach `LessonRef.Id`
 
 ### Lektionen
-* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Nicht für Kommentarerfassung.
+* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Nicht für Kommentarerfassung. Blocklektionen sind per Default alle ausgewählt und alle abwählbar
 * `LessonPresences.WasAbsentInPrecedingLesson` in Vorlektion abwesend, nur für `/LessonPresences/Today`
 
 ### Präsenzstatus
@@ -60,7 +62,12 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * Der Statuswechsel wird optimistisch gerendert, d.h. ist gleich nach dem Klick sichtbar. Bei einem Fehler wird auf den vorherigen Status zurückgesetzt.
   * Bei einem Statuswechsel des gleichen Schülers von Anwesend auf Verspätet (mit zwei Klicks innerhalb 3 Sekunden), wird nur ein Request ausgeführt.
   * Bei einem Statuswechsel von unterschiedlichen Schülern (mit mehreren Klick, mit Pause < 3 Sekunden) werden die nötigen Requests nach `LessonId` gruppiert ausgeführt.
-  * Dieses Feature kommt allerdings Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
+  * Dieses Feature kommt allerdings bei Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
+
+### Hinweis zu offenen Absenzen
+* Wenn offene Absenzen vorhanden sind, erscheint ein roter Hinweis unter dem Namen. Klick auf Hinweis führt auf Schüler-Profil
+* Daten werden analog "Offene Absenzen" geladen (zwei Requests – Fachlehrkraft sieht Markierung nur, wenn nicht die Klassenlehrkraft die Absenzen bestätigt).
+* Aktualisieren, wenn Modul neu geladen oder ein anderer Tag gewählt wird. Plus Polling, dessen Zeit in settings.js definiert werden kann.
 
 ### Kommentar
 * `LessonPresences.Comment` wird angezeigt wenn ein Statuswechsel erlaubt ist.
