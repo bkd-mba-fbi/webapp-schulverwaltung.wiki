@@ -65,7 +65,7 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * Dieses Feature kommt allerdings bei Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
 
 ### Hinweis zu offenen Absenzen
-* Wenn offene Absenzen vorhanden sind, erscheint ein roter Hinweis unter dem Namen. Klick auf Hinweis führt auf Schüler-Profil
+* Wenn offene Absenzen vorhanden sind, erscheint ein roter Hinweis unter dem Namen. Klick auf Hinweis führt auf Lernenden-Profil.
 * Daten werden analog "Offene Absenzen" geladen (zwei Requests – Fachlehrkraft sieht Markierung nur, wenn nicht die Klassenlehrkraft die Absenzen bestätigt).
 * Aktualisieren, wenn Modul neu geladen oder ein anderer Tag gewählt wird. Plus Polling, dessen Zeit in settings.js definiert werden kann.
 
@@ -87,16 +87,16 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * `Persons.LastName` `Persons.FirstName` Name
   * `Persons.AddressLine1`, `Persons.AddressLine2`, `Persons.Zip`, `Persons.Location` Adresse
   * `Persons.PhonePrivate`, `Persons.PhoneMobile` Telefon
-  * `Persons.DisplayEmail` E-Mail
+  * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
 * Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`: Liste; falls kein aktueller Lehrvertrag: 404
   * `Persons.CorrespondenceAdress` Adresse von `ApprenticeshipContracts.ApprenticeshipManagerId` (Zeilenumbrüche dargestellt)
   * `Persons.BusinessPhone` Telefon Geschäft von `ApprenticeshipContract.ApprenticeshipManagerId`
-  * `Persons.DisplayEmail` E-Mail von `ApprenticeshipContract.ApprenticeshipManagerId`
+  * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2` von `ApprenticeshipContract.ApprenticeshipManagerId`
   * Lehrzeit: `ApprenticeshipContracts.ContractDateFrom`, `ApprenticeshipContracts.ContractDateTo`
   * Berufsbildner/in: `ApprenticeshipContracts.JobTrainerRef.Id`
     * `Persons.LastName` `Persons.FirstName` Name
     * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
-    * `Persons.DisplayEmail` E-Mail
+    * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
 
 ### Query-String (Parameter)
 * `date=yyyy-mm-dd`
@@ -116,13 +116,13 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 
 ### Liste
 * Sind keine Einträge vorhanden, wird ein entsprechender Text angezeigt
-* Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
+* Suche: Filter, der die Liste der Lernenden nach "Nachname", "Vorname" und "Klasse" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
 * Sortierung
   * `Sort1` nach Name (A-Z), `Sort2` nach Datum (älteste Absenz zuerst) (Default)
   * `Sort1` nach Name (Z-A), `Sort2` nach Datum (älteste Absenz zuerst)
   * `Sort1` nach Name (A-Z), `Sort2` nach Datum (neuste Absenz zuerst)
 * Pro Lernende und Tag wird 1 Eintrag angezeigt
-* Sobald mind. 1 Absenz ausgewählt wurde, kann die Aktion "Bearbeiten erfolgen"
+* Sobald mind. 1 Absenz ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Bei Klick auf "Bearbeiten" (Icon Bleistift) kommt der Dialog zur Bestätigung der Absenz
 * Bei Klick auf den Namen kommt der Detail-Dialog zu den abwesenden Lektionen
 
@@ -138,7 +138,8 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Dropdown:
   * Sortierung nach `Sort`
   * `/PresenceTypes/?filter.NeedsConfirmation==true&filter.IsAbsence==true&filter.Active==true`
-* Der Kommentar wird nicht mitgegeben, damit er nicht überschrieben wird
+* Der Kommentar wird nicht mitgegeben, damit er nicht überschrieben wird.
+* Nach der Bearbeitung zurück auf Einstieg "Offene Absenzen": In `OpenAbsencesEdit.navigateBack`, wenn `this.openAbsencesService.currentDetail`, mit `OpenAbsencesService.getUnconfirmedAbsences(personId, date).pipe(take(1))` die Einträge holen und wenn leere Liste, statt aufs Detail zur Liste.
 
 ## Absenzen bearbeiten (suchen, erfassen, löschen)
 * Endpunkte
