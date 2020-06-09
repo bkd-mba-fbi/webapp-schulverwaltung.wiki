@@ -79,16 +79,22 @@ Das Modul besteht aus 4 Arbeitsgebieten:
   * `Students.FullName` Nachname Vornamen
   * `Students.Birthdate` Geburtsdatum
   * `Students.Gender` Geschlecht: Unterstützt werden M, F und X (X steht für das Geschlecht Divers)
+* Rubriken
+  * Inhalte werden lazy geladen beim Öffnen der Rubrik
+  * Counts über Statistik-Endpunkt `/LessonPresences/Statistics?filter.StudentRef=={id}`
+  * Paginierung wird nicht berücksichtigt (kein Weiterladen)
+* Rubrik Adresse
   * `Students.AddressLine1`, `Students.AddressLine2`, `Students.PostalCode`, `Students.Location` Adresse
   * `Students.PhonePrivate`, `Students.PhoneMobile` Telefon
   * `Students.DisplayEmail` E-Mail
-* Gesetzliche Vertretung 1 & 2: `/Students/{{id}}/LegalRepresentatives`: Liste; falls kein GV: leere Liste
+* Rubrik Gesetzliche Vertretung: `/Students/{{id}}/LegalRepresentatives`: Liste; falls kein GV: leere Liste
   * IN Request auf `/Persons`
   * `Persons.LastName` `Persons.FirstName` Name
   * `Persons.AddressLine1`, `Persons.AddressLine2`, `Persons.Zip`, `Persons.Location` Adresse
   * `Persons.PhonePrivate`, `Persons.PhoneMobile` Telefon
   * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
-* Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`: Liste; falls kein aktueller Lehrvertrag: 404
+  * GV 1 und 2 untereinander
+* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`: Liste; falls kein aktueller Lehrvertrag: 404
   * `Persons.CorrespondenceAdress` Adresse von `ApprenticeshipContracts.ApprenticeshipManagerId` (Zeilenumbrüche dargestellt)
   * `Persons.BusinessPhone` Telefon Geschäft von `ApprenticeshipContract.ApprenticeshipManagerId`
   * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2` von `ApprenticeshipContract.ApprenticeshipManagerId`
@@ -97,6 +103,12 @@ Das Modul besteht aus 4 Arbeitsgebieten:
     * `Persons.LastName` `Persons.FirstName` Name
     * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
     * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
+* Rubrik Offene Absenzen: Gleich geladen wie im Arbeitsgebiet [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
+  * Bearbeiten (Icon Bleistift):
+* Rubrik Entschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.excusedAbsenceStateId}`
+* Rubrik Unentschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.unexcusedAbsenceStateId}`
+* Rubrik Vorfälle: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=;{Id von allen /PresenceTypes welche IsIncident:true haben}`
+* Rubrik Halbtage: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=={settings.halfDayPresenceTypeId}`; nur angezeigt, wenn 
 
 ### Query-String (Parameter)
 * `date=yyyy-mm-dd`
@@ -157,7 +169,7 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
-  * Fach `GET /ModuleInstances?filter.Designation=~*math*`
+  * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
   * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
   * Datum von
   * Datum bis
@@ -167,6 +179,7 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 
 ### Tabelle
 * Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
+* Sortierung: Name (alphabetisch), Datum (aufsteigend) und Zeit (aufsteigend) `&sort=StudentFullName.asc,LessonDateTimeFrom.asc`
 * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
 * Bei Klick auf "Bearbeiten" (Icon Bleistift) kommt der Dialog zur Bearbeitung der Präsenzinformation
@@ -187,11 +200,13 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
     * `X-Pagination-Offset` Offset welcher für die Anfrage angewandt wurde
     * `X-Pagination-Limit` Limit welches für die Anfrage angewandt wurde. Das Limit spiegelt nicht zwingend die Anzahl Einträge in der Response wieder, sonder lediglich die angefragte Einschränkung. Es ist also möglich dass Offset + Limit das Total übersteigt.
     * `X-Pagination-Total` Totale Anzahl Einträge welche auf dem Server vorhanden sind. Dieser Response Header wird nur angegeben wenn im Request Header X-Pagination-Total: on übergeben wird.
+* Klick auf den Namen führt auf das Lernenden-Profil
 
 ### Bearbeiten
 * Absenz Dropdown
     * Sortierung nach `Sort`
     * Dropdown `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
+* Freier Halbtag wird nur angezeigt wenn `PresenceTypes.Active==true`
 
 **Bulk requests**
 
@@ -222,11 +237,12 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
-  * Fach `GET /ModuleInstances?filter.Designation=~*math*`
+  * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
   * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
 
 ### Tabelle
 * Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
+* Sortierung: Es kann nach jeder Spalte sortiert werden (asc/desc), aber gleichzeitig nur nach einer. Default: Alphabetisch nach Name `&sort=StudentFullName.asc`
 * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Spalten:
   * `StudentFullName` Name
@@ -237,3 +253,4 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
   * `TotalIncidents` Verspätung
   * `TotalHalfDays` Halbtage
 * Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
+* Klick auf den Namen führt auf das Lernenden-Profil
