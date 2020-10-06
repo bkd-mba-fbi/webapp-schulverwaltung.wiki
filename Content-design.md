@@ -1,8 +1,9 @@
-Das Modul besteht aus 4 Arbeitsgebieten:
+Das Modul besteht aus 5 Arbeitsgebieten:
 * [Präsenzkontrolle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzkontrolle)
 * [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
 * [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
 * [Auswertung](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#auswertung)
+* [Mein Profil](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#mein-profil)
 ***
 ## Präsenzkontrolle
 * Endpunkte
@@ -154,6 +155,7 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Der Kommentar wird nicht mitgegeben, damit er nicht überschrieben wird.
 * Nach der Bearbeitung zurück auf Einstieg "Offene Absenzen": In `OpenAbsencesEdit.navigateBack`, wenn `this.openAbsencesService.currentDetail`, mit `OpenAbsencesService.getUnconfirmedAbsences(personId, date).pipe(take(1))` die Einträge holen und wenn leere Liste, statt aufs Detail zur Liste.
 
+***
 ## Absenzen bearbeiten (suchen, erfassen, löschen)
 * Endpunkte
   * `GET /PresenceTypes/`
@@ -238,7 +240,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
-  * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
+  * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Designation (Number)`
   * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
 
 ### Tabelle
@@ -255,3 +257,33 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
   * `TotalHalfDays` Halbtage
 * Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
 * Klick auf den Namen führt auf das Lernenden-Profil
+
+## Mein Profil
+* Endpunkte
+  * `GET /Persons/me`
+  * `GET /DropDownItems/StayPermits`
+  * `GET /Students`
+  * `GET /CrystalReports`
+* Zugriff:
+  * alle eingeloggten Personen
+* Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={personMasterDataReportId in settings.js}&keys={id}`
+* Endpunkt `/Persons/me` – nur ausgefüllte Felder werden angezeigt
+* `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` (`Persons.Gender`)
+* `Persons.Birthdate`
+* `Persons.Email` (dies ist die E-Mail für das Login)
+* `Persons.SocialSecurityNumber`
+* Heimatort / Nationalität: `Persons.HomeTown`; wenn leer: `Persons.Nationality`
+* `Persons.NativeLanguage`
+* `Persons.StayPermit` Text via `/DropDownItems/StayPermits`
+* `Persons.StayPermitExpiry`
+* Rubrik Adresse:
+  * `Persons.AddressLine1`
+  * `Persons.AddressLine2`
+  * `Persons.Zip` `Persons.Location`
+  * `Persons.PhonePrivate` (kann mutiert werden)
+  * `Persons.PhoneMobile` (kann mutiert werden)
+  * `Persons.Email2` (kann mutiert werden)
+* Rubrik Korrespondenzadresse: Persons.CorrespondanceAddress
+* Rubrik Rechnungsadresse: `Persons.BillingAddress`
+* Rubrik Gesetzliche Vertretung: `/Students/{{id}}/LegalRepresentatives`; die Rubrik wird nur angezeigt, wenn die Person unter 18 Jahre alt ist und eine gesetzliche Vertretung hat oder `LegalRepresentatives.RepresentativeAfterMajority = true`
+* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`
