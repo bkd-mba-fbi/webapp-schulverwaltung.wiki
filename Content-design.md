@@ -1,11 +1,14 @@
 Das Modul besteht aus folgenden Arbeitsgebieten:
+
 Lehrkräfte
 * [Präsenzkontrolle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzkontrolle)
 * [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
 * [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
 * [Auswertung](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#auswertung)
+
 Lernende:
 * [Meine Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#meine-absenzen)
+
 Alle:
 * [Mein Profil](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#mein-profil)
 
