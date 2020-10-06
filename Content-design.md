@@ -1,9 +1,14 @@
-Das Modul besteht aus 5 Arbeitsgebieten:
+Das Modul besteht aus folgenden Arbeitsgebieten:
+Lehrkräfte
 * [Präsenzkontrolle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzkontrolle)
 * [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
 * [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
 * [Auswertung](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#auswertung)
+Lernende:
+* [Meine Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#meine-absenzen)
+Alle:
 * [Mein Profil](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#mein-profil)
+
 ***
 ## Präsenzkontrolle
 * Endpunkte
@@ -17,7 +22,7 @@ Das Modul besteht aus 5 Arbeitsgebieten:
 
 ### Switcher
 * Anzeige der aktuellen bzw. der nächsten Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
-* Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown grau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein.
+* Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown grau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein. Lange Fächernamen werden ellipsiert.
   * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.StudyClassNumber`
   * Zeile 2: `LessonPresences.EventDesignation`
 * Kalender: Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
@@ -30,7 +35,7 @@ Das Modul besteht aus 5 Arbeitsgebieten:
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
 * Fotoansicht (Default beim Laden) und Listenansicht
   * Fotos rechteckig 4:3
-  * falls kein Foto: Platzhalterbild wird angezeigt (das Fallback geschieht über die Angabe einer zweiten URL beim `background-image`).
+  * falls kein Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
   * Anordnung der Kacheln von links nach rechts und von oben nach unten (Listenansicht: 1 Zeile pro Person)
 * Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe
 
@@ -109,8 +114,8 @@ Das Modul besteht aus 5 Arbeitsgebieten:
   * Nach Bearbeitung zurück auf Lernenden-Profil
 * Rubrik Entschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.excusedAbsenceStateId}`
 * Rubrik Unentschuldigte Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.unexcusedAbsenceStateId}`
-* Rubrik Vorfälle: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=;{Id von allen /PresenceTypes welche IsIncident:true haben}`
-* Rubrik Halbtage: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=={settings.halfDayPresenceTypeId}`; nur angezeigt, wenn 
+* Rubrik Vorfälle: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=;{Id von allen /PresenceTypes welche IsIncident==true haben}`
+* Rubrik Halbtage: `/LessonPresences/?filter.StudentRef=={id}&filter.TypeRef=={settings.halfDayPresenceTypeId}`; nur angezeigt, wenn `Active==true`
 
 ### Query-String (Parameter)
 * `date=yyyy-mm-dd`
@@ -209,7 +214,7 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Absenz Dropdown
     * Sortierung nach `Sort`
     * Dropdown `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
-* Freier Halbtag wird nur angezeigt wenn `PresenceTypes.Active==true`
+* Freier Halbtag wird nur angezeigt wenn `PresenceTypes?filter.Active==true`
 
 **Bulk requests**
 
@@ -222,7 +227,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Dispensation: `/LessonPresences/Edit` mit `PresenceTypeId: settings.dispensationPresenceTypeID`, `ConfirmationValue: null`
 * Freier Halbtag: `/LessonPresences/Edit` mit `PresenceTypeId: settings.halfdayPresenceTypeID`, `ConfirmationValue: null`
 * Verspätung: `/LessonPresences/Edit` mit `PresenceTypeId: settings.latePresenceTypeID`, `ConfirmationValue: null`
-* Anwesend: `LessonPresences/Reset` mit `WithComment: false`
+* Anwesend: `/LessonPresences/Reset` mit `WithComment: false`
 * Kommentare werden nicht angezeigt, werden aber bei Statuswechseln mitgenommen
 
 ***
@@ -258,6 +263,49 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
 * Klick auf den Namen führt auf das Lernenden-Profil
 
+***
+## Meine Absenzen
+* Endpunkte
+  * `GET /Students`
+  * `GET /CrystalReports`
+  * `GET /PresenceTypes`
+  * `PUT /LessonPresences`
+
+### Absenzen melden
+* Datepicker
+  * Datumsauswahl obligatorisch
+  * Keine Datumsauswahl in der Vergangenheit (vor heute) möglich
+  * Wird "Datum von" geändert, übernimmt "Datum bis" automatisch diesen Wert, wenn noch leer
+* Anzeige der Lektionen:
+  * Lektionsdaten laden via `/Students/{token.payload.id_person}/TimetableEntries?filter.From=>yyyy-mm-dd&filter.To=<yyyy-mm-dd&&fields=Id,From,To,EventNumber,EventDesignation,EventManagerInformation`
+  * Offene Absenzen, entschuldigte und unentschuldigte Absenzen laden via `/Students/{token.payload.id_person}/LessonAbsences?filter.LessonRef=;{TimetableEntries.Id}`
+  * Vorfälle laden via `/Students/{token.payload.id_person}/LessonIncidents?filter.LessonRef=;{TimetableEntries.Id}`
+  * Dispensationen laden via `/Students/{token.payload.id_person}/LessonDispensations?filter.LessonRef=;{TimetableEntries.Id}`
+  * Absenzgründe laden via `/PresenceTypes`, Filter `Active && NeedsConfirmation && IsAbsence`
+
+* Bearbeiten der Lektionen
+  * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
+  * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
+  * Nur Lektionen mit Präsenzinformationsstatus anwesend können bearbeitet werden. Bei den anderen wird das entsprechende Symbol (rotes X, oranges ?) und ggf. ein erfasster Grund angezeigt.
+  * Halbtag als Grund anzeigen, wenn `PresenceTypes?filter.Active==true`
+  * Die Angabe eines Grundes ist obligatorisch
+  * `LessonPresences/Edit` mit Body `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`
+
+### Offene Absenzen
+* Laden via `/Students/{token.payload.id_person}/LessonAbsences?filter.LessonRef=;{TimetableEntries.Id}`
+* Absenzgründe laden via `/PresenceTypes` mit Filter `Active && NeedsConfirmation && IsAbsence`
+* Grund erfassen oder ändern: `LessonPresences/Edit` mit Body `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`
+* Es muss ein Grund erfasst sein, damit der Report für die Lektion aufgerufen werden kann; sonst: Hinweis dazu erscheint
+* Sobald mind. 1 Lektion mit Grund und keine ohne Grund ausgewählt wurde, kann die Aktion "Drucken" erfolgen
+* Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={studentConfirmationReportId in settings.js}&keys={id}`
+
+### Weitere Absenzen und Vorfälle
+* Rubrik Entschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences`
+* Rubrik Unentschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences` 
+* Rubrik Vorfälle: laden via `/Students/{token.payload.id_person}/LessonIncidents`
+* Absenzen und Vorfälle anreichern via `/Students/{token.payload.id_person}/TimetableEntries?filter.Id=;{LessonIncidents.Id;LessonAbsences.Id}&fields=Id,From,To,EventNumber,EventDesignation,EventManagerInformation`
+
+***
 ## Mein Profil
 * Endpunkte
   * `GET /Persons/me` (nur ausgefüllte Felder werden angezeigt)
@@ -267,6 +315,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Zugriff:
   * alle eingeloggten Personen
 * Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={personMasterDataReportId in settings.js}&keys={id}`
+* Foto rechteckig 4:3; falls kein Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
 * `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` Nachname Vornamen Weitere Vornamen
 * `Persons.Birthdate` Geburtsdatum
 * `Persons.Email` E-Mail-Adresse (dies ist die E-Mail für das Login)
