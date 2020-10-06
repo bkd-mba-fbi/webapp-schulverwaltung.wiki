@@ -260,29 +260,27 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 
 ## Mein Profil
 * Endpunkte
-  * `GET /Persons/me`
+  * `GET /Persons/me` (nur ausgefüllte Felder werden angezeigt)
   * `GET /DropDownItems/StayPermits`
   * `GET /Students`
   * `GET /CrystalReports`
 * Zugriff:
   * alle eingeloggten Personen
 * Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={personMasterDataReportId in settings.js}&keys={id}`
-* Endpunkt `/Persons/me` – nur ausgefüllte Felder werden angezeigt
-* `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` (`Persons.Gender`)
-* `Persons.Birthdate`
-* `Persons.Email` (dies ist die E-Mail für das Login)
-* `Persons.SocialSecurityNumber`
-* Heimatort / Nationalität: `Persons.HomeTown`; wenn leer: `Persons.Nationality`
-* `Persons.NativeLanguage`
-* `Persons.StayPermit` Text via `/DropDownItems/StayPermits`
-* `Persons.StayPermitExpiry`
+* `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` Nachname Vornamen Weitere Vornamen
+* `Persons.Birthdate` Geburtsdatum
+* `Persons.Email` E-Mail-Adresse (dies ist die E-Mail für das Login)
+* `Persons.SocialSecurityNumber` Sozialversicherungsnummer
+* `Persons.HomeTown` Heimatort; wenn leer: `Persons.Nationality` Staatsangehörigkeit
+* `Persons.NativeLanguage` Erstsprache
+* `Persons.StayPermit` Aufenthaltsbewilligung; Text via `/DropDownItems/StayPermits`
+* `Persons.StayPermitExpiry` Ablauf der Aufenthaltsbewilligung
 * Rubrik Adresse:
-  * `Persons.AddressLine1`
-  * `Persons.AddressLine2`
-  * `Persons.Zip` `Persons.Location`
-  * `Persons.PhonePrivate` (kann mutiert werden)
-  * `Persons.PhoneMobile` (kann mutiert werden)
-  * `Persons.Email2` (kann mutiert werden)
+  * `Persons.AddressLine1`, `Persons.AddressLine2`, `Persons.Zip` `Persons.Location` Adresse
+  * Folgende Felder können mutiert werden:
+    * `Persons.PhonePrivate` Telefon privat; nicht validiert aber Telefonfeld (Tastatur wird bei Mobile angepasst)
+    * `Persons.PhoneMobile` Mobiltelefon; nicht validiert aber Telefonfeld (Tastatur wird bei Mobile angepasst)
+    * `Persons.Email2` E-Mail-Adresse privat; wird mit Angular-Bordmitteln validiert
 * Rubrik Korrespondenzadresse: Persons.CorrespondanceAddress
 * Rubrik Rechnungsadresse: `Persons.BillingAddress`
 * Rubrik Gesetzliche Vertretung: `/Students/{{id}}/LegalRepresentatives`; die Rubrik wird nur angezeigt, wenn die Person unter 18 Jahre alt ist und eine gesetzliche Vertretung hat oder `LegalRepresentatives.RepresentativeAfterMajority = true`
