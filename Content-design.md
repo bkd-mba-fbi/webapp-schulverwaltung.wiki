@@ -155,8 +155,8 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 * Bei Klick auf den Namen kommt der Detail-Dialog zu den abwesenden Lektionen
 
 ### Detail
-* `EducationalEvents.EventDesignation`, `StudyClasses.StudyClassNumber`
-* `StudyClasses.LessonDateTimeFrom`-`StudyClasses.LessonDateTimeTo`, `LessonPresences.TeacherInformation`
+* `LessonPresences.EventDesignation`, `LessonPresences.StudyClassNumber`
+* `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.TeacherInformation`
 * `PresenceTypes.Designation` Grund
 * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
