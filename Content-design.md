@@ -134,7 +134,7 @@ Alle:
 ## Offene Absenzen
 * Endpunkte
     * `GET /LessonPresences/?
-filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/true`
+filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/true`
     * `GET /DropDownItems/AbsenceConfirmationStates`
     * `GET /PresenceTypes`
 * X-Role-Restriction:
