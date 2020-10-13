@@ -21,7 +21,7 @@ Alle:
   * `GET /Students`, `/Students/{{id}}/LegalRepresentatives`, `/Students/{{id}}/ApprenticeshipContract/Current`
   * `GET /Files/personPictures/{{studentId}}?token={{accessToken}}`
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
-* Scrollposition wird wiederhergestellt beim Wechsel vom Profil und Kommentar auf die Liste
+* Scrollposition wird wiederhergestellt beim Wechsel vom Profil
 
 ### Switcher
 * Anzeige der aktuellen bzw. der nächsten Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
@@ -48,22 +48,25 @@ Alle:
 * Gruppierung der Liste nach `LessonRef.Id`
 
 ### Lektionen
-* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Nicht für Kommentarerfassung. Blocklektionen sind per Default alle ausgewählt und alle abwählbar
+* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Blocklektionen sind per Default alle ausgewählt und alle abwählbar
 * `LessonPresences.WasAbsentInPrecedingLesson` in Vorlektion abwesend, nur für `/LessonPresences/Today`
 
 ### Präsenzstatus
 * `LessonPresence.PresenceTypeRef.Id == PresenceTypes.Id` Mapping zum Status
 * Status Anzeige
-  * Abwesend (rot): `PresenceTypes.isAbsence || PresenceTypes.IsDispensation || PresenceTypes.IsHalfDay`
-  * Verspätung (orange): `PresenceTypes.Id === settings.latePresenceTypeId`
-  * Anwesend (grün): alle anderen PresenceTypes oder kein PresenceType
-* Statuswechsel ist zirkulär: Anwesend -> Abwesend -> Verspätung -> Anwesend etc.
-* Ein Statuswechsel ist erlaubt, wenn eine der folgenden Bedingungen erfüllt ist:
-  * Kein PresenceType und `LessonPresences.ConfirmationStateId === null`
-  * Kommentar (`PresenceTypes.IsComment`)
-  * Default Absenz (`PresenceType.Id === settings.absencePresenceTypeId`) und `LessonPresences.ConfirmationStateId === settings.unconfirmedAbsenceStateId`
-  * Verspätet (analog Anzeige)
-* `PresenceTypes.Designation` Statusname, wird nur angezeigt wenn ein Statuswechsel nicht erlaubt ist.
+  * Abwesend (rot): `PresenceTypes.isAbsence || PresenceTypes.IsDispensation || PresenceTypes.IsHalfDay && settings.unconfirmedAbsenceStateId`
+  * Anwesend (grün): alle anderen `PresenceTypes` oder kein `PresenceTypes`
+  * Zu kontrollieren (orange): `ConfirmationStateId === settings.checkableAbsenceStateId`
+* Statuswechsel:
+  * Zu kontrollieren > Abwesend > Anwesend > Abwesend > Anwesend etc.
+  * Beim Statuswechsel von orange auf rot bleibt der Grund erhalten
+  * Ein Statuswechsel ist erlaubt, wenn eine der folgenden Bedingungen erfüllt ist:
+    * Kein PresenceType und `LessonPresences.ConfirmationStateId === null`
+    * Default Absenz (`PresenceType.Id === settings.absencePresenceTypeId`) und `LessonPresences.ConfirmationStateId === settings.unconfirmedAbsenceStateId`
+    * Zu kontrollieren
+* `PresenceTypes.Designation` Statusname; wird angezeigt, wenn
+  * der Status "zu kontrollieren" ist
+  * ein Statuswechsel nicht erlaubt ist
 * Workaround für `PUT /LessonPresences/Edit`:
   * Wenn `PresencesType.Id === settings.absencePresenceTypeId`: `ConfirmationValue=settings.unconfirmedAbsenceStateId`
   * Sonst: `ConfirmationValue` wird nicht mitgeschickt
@@ -78,10 +81,12 @@ Alle:
 * Daten werden analog "Offene Absenzen" geladen (zwei Requests – Fachlehrkraft sieht Markierung nur, wenn nicht die Klassenlehrkraft die Absenzen bestätigt).
 * Aktualisieren, wenn Modul neu geladen oder ein anderer Tag gewählt wird. Plus Polling, dessen Zeit in settings.js definiert werden kann.
 
-### Kommentar
-* `LessonPresences.Comment` wird angezeigt wenn ein Statuswechsel erlaubt ist.
-* Eingabe von max. 255 Zeichen
-* Darstellung einzeilig und ellipsiert (...)
+### Vorfall erfassen
+* Vorfälle via /`PresenceTypes/, Filter `Active && IsIncident`
+* Update Endpunkt `/LessonPresences/Edit`; Body: `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`, debouncing wie beim Statuswechsel
+* Vorfälle können nur erfasst werden, wenn der Präsenzstatus anwesend (grün) ist
+* Der Radio button "Kein Vorfall" ist vorausgewählt, wenn noch kein Vorfall erfasst wurde
+* Ein erfasster Vorfall kann über den obersten Eintrag "Kein Vorfall" gelöscht werden
 
 ### Lernenden-Profil
 * `/Students` bei Klick auf Foto oder Namen
@@ -124,13 +129,14 @@ Alle:
 * `date=yyyy-mm-dd`
 * `lesson={lessonId}`
 * `viewMode=grid` oder `list`
+
 ***
 ## Offene Absenzen
 * Endpunkte
     * `GET /LessonPresences/?
-filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/false`
+filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/true`
     * `GET /DropDownItems/AbsenceConfirmationStates`
-    * `GET /PresenceTypes/`
+    * `GET /PresenceTypes`
 * X-Role-Restriction:
   * `LessonTeacherRole` wenn `HasStudyCourceConfirmationCode==false` -> Fachlehrkräfte, die als Ressource erfasst sind
   * `ClassTeacherRole` wenn `HasStudyCourceConfirmationCode==true` -> Klassenlehrkräfte, die als Ressource erfasst sind
@@ -149,18 +155,20 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Bei Klick auf den Namen kommt der Detail-Dialog zu den abwesenden Lektionen
 
 ### Detail
-* Detail der Lektion(en) wird angezeigt: 
-* Vorhandener Kommentar wird angezeigt
+* `EducationalEvents.EventDesignation`, `StudyClasses.StudyClassNumber`
+* `StudyClasses.LessonDateTimeFrom`-`StudyClasses.LessonDateTimeTo`, `LessonPresences.TeacherInformation`
+* `PresenceTypes.Designation` Grund
 * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
 
 ### Bearbeiten
 * Auswahl entschuldigt oder unentschuldigt
-* `ConfirmationValue` Id des `AbsenceConfirmationState` aus Dropdown bei "entschuldigt", `null` bei "unentschuldigt"
-* Dropdown:
+* `ConfirmationValue` Id des `AbsenceConfirmationState` bei "entschuldigt", `null` bei "unentschuldigt"
+* Liste mit Gründen:
+  * Erscheint nur, wenn für mind. eine Lektion noch kein Grund erfasst wurde
+  * Der Grund wird nur für Absenzen übernommen, bei denen noch kein Grund erfasst wurde
   * Sortierung nach `Sort`
   * `/PresenceTypes/?filter.NeedsConfirmation==true&filter.IsAbsence==true&filter.Active==true`
-* Der Kommentar wird nicht mitgegeben, damit er nicht überschrieben wird.
 * Nach der Bearbeitung zurück auf Einstieg "Offene Absenzen": In `OpenAbsencesEdit.navigateBack`, wenn `this.openAbsencesService.currentDetail`, mit `OpenAbsencesService.getUnconfirmedAbsences(personId, date).pipe(take(1))` die Einträge holen und wenn leere Liste, statt aufs Detail zur Liste.
 
 ***
@@ -184,9 +192,9 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
   * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
   * Datum von
   * Datum bis
-  * Weitere Kriterien
-    * Grund `GET /PresenceTypes?filter.IsComment==false&filter.Active==true`, Sortierung nach `Sort`
-    * Status `GET /DropDownItems/AbsenceConfirmation`, Sortierung nach `Value`
+  * Status `GET /DropDownItems/AbsenceConfirmationStates`, Sortierung nach `Value`
+  * Grund `GET /PresenceTypes?filter.Active==true`, Sortierung nach `Sort`
+  * Vorfall `GET /PresenceTypes?filter.IsIncident==true&filter.Active==true`, Sortierung nach `Sort`
 
 ### Tabelle
 * Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
@@ -197,10 +205,10 @@ filter.TypeRef==11&filter.ConfirmationStateId==219&filter.HasStudyCourseConfirma
 * Spalten:
   * Präsenz: siehe [Präsenzkontrolle - Präsenzstatus](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzstatus)
   * `StudentFullName`; `EventDesignation`, `StudyClassNumber` Name; Fach, Klasse
+  * `LessonDateTimeFrom` - `LessonDateTimeTo` Datum (Teil)
   * `LessonDateTimeFrom` - `LessonDateTimeTo` Zeit (Teil)
   * `ConfirmationStateId` -> `DropDownItems/AbsenceConfirmationStates.Value` Status
-  * `TypeRef` -> `PresenceTypes.Designation`; `Comment` Grund; Kommentar
-  * `LessonDateTimeFrom` - `LessonDateTimeTo` Datum (Teil)
+  * `TypeRef` -> `PresenceTypes.Designation` Grund / Vorfall
   * `TeacherInformation` Lehrkraft
 * Paginierung
   * Defaultwert für `limit` in `settings.js`
@@ -231,7 +239,6 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Freier Halbtag: `/LessonPresences/Edit` mit `PresenceTypeId: settings.halfdayPresenceTypeID`, `ConfirmationValue: null`
 * Verspätung: `/LessonPresences/Edit` mit `PresenceTypeId: settings.latePresenceTypeID`, `ConfirmationValue: null`
 * Anwesend: `/LessonPresences/Reset` mit `WithComment: false`
-* Kommentare werden nicht angezeigt, werden aber bei Statuswechseln mitgenommen
 
 ***
 ## Auswertung
