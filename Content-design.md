@@ -108,15 +108,14 @@ Alle:
   * `Persons.PhonePrivate`, `Persons.PhoneMobile` Telefon
   * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
   * GV 1 und 2 untereinander
-* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`: Liste; falls kein aktueller Lehrvertrag: 404
-  * `Persons.CorrespondenceAdress` Adresse von `ApprenticeshipContracts.ApprenticeshipManagerId` (Zeilenumbrüche dargestellt)
-  * `Persons.BusinessPhone` Telefon Geschäft von `ApprenticeshipContract.ApprenticeshipManagerId`
-  * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2` von `ApprenticeshipContract.ApprenticeshipManagerId`
+* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContracts/Current` mit `/ApprenticeshipManagers/{Id}` und `/JobTrainers/{Id}`
+  * Lehrbetrieb über `/ApprenticeshipManagers`:
+    * Adresse: `CompanyName`, `CompanyNameAddition`, `AddressLine1`, `AddressLine2`, `PostalCode` `Location`
+    * Koordinaten: `BusinessPhone` Telefon Geschäft `Email`
   * Lehrzeit: `ApprenticeshipContracts.ContractDateFrom`, `ApprenticeshipContracts.ContractDateTo`
-  * Berufsbildner/in: `ApprenticeshipContracts.JobTrainerRef.Id`
-    * `Persons.LastName` `Persons.FirstName` Name
-    * `Persons.PhoneBusiness`, `Persons.PhoneMobile` Telefon
-    * `Persons.DisplayEmail` E-Mail, sonst `Persons.Email`, sonst `Persons.Email2`
+  * Berufsbildner/in über `/JobTrainers`:
+    * Name: `LastName` `FirstName`
+    * Koordinaten: `PhoneBusiness`, `PhoneMobile`, `Email`
 * Rubrik Offene Absenzen: Gleich geladen wie im Arbeitsgebiet [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
   * Bearbeiten via Icon Bleistift
   * Nach Bearbeitung zurück auf Lernenden-Profil
@@ -303,13 +302,16 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 
 ### Offene Absenzen
 * Laden via `/Students/{token.payload.id_person}/LessonAbsences?filter.LessonRef=;{TimetableEntries.Id}`
+* Es werden nur LessonIds verarbeitet, die mit dem Endpunkt `/TimetableEntries` geliefert werden
 * Absenzgründe laden via `/PresenceTypes` mit Filter `Active && NeedsConfirmation && IsAbsence`
 * Grund erfassen oder ändern: `LessonPresences/Edit` mit Body `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`
 * Es muss ein Grund erfasst sein, damit der Report für die Lektion aufgerufen werden kann; sonst: Hinweis dazu erscheint
 * Sobald mind. 1 Lektion mit Grund und keine ohne Grund ausgewählt wurde, kann die Aktion "Drucken" erfolgen
-* Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={studentConfirmationReportId in settings.js}&keys={id}`
+* Der availability check für den Report wird mit der ersten offenen Absenz gemacht: `/CrystalReports/AvailableReports/Person?ids={studentConfirmationReportId in settings.js}&keys={id}`
+* Aufruf Report: `/Files/CrystalReports/Praesenzinformation/{settings.report.confirmationStudent}?ids={LessonAbsences.LessonRef.Id_RegistrationId}&token={token}`, wobei die `Ids={LessonAbsences.LessonRef.Id_RegistrationId}` kommagetrennt in der URL aufgeführt werden
 
 ### Weitere Absenzen und Vorfälle
+* Es werden nur LessonIds verarbeitet, die mit dem Endpunkt `/TimetableEntries` geliefert werden
 * Rubrik Entschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences`
 * Rubrik Unentschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences` 
 * Rubrik Vorfälle: laden via `/Students/{token.payload.id_person}/LessonIncidents`
@@ -326,7 +328,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
   * alle eingeloggten Personen
 * Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={personMasterDataReportId in settings.js}&keys={id}`
 * Foto rechteckig 4:3; falls kein Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
-* `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` Nachname Vornamen Weitere Vornamen
+* `Persons.LastName` `Persons.FirstName` `Persons.MiddleName` (`Persons.Gender`) Nachname Vornamen Weitere Vornamen (Geschlecht)
 * `Persons.Birthdate` Geburtsdatum
 * `Persons.Email` E-Mail-Adresse (dies ist die E-Mail für das Login)
 * `Persons.SocialSecurityNumber` Sozialversicherungsnummer
@@ -343,4 +345,11 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
 * Rubrik Korrespondenzadresse: Persons.CorrespondanceAddress
 * Rubrik Rechnungsadresse: `Persons.BillingAddress`
 * Rubrik Gesetzliche Vertretung: `/Students/{{id}}/LegalRepresentatives`; die Rubrik wird nur angezeigt, wenn die Person unter 18 Jahre alt ist und eine gesetzliche Vertretung hat oder `LegalRepresentatives.RepresentativeAfterMajority = true`
-* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContract/Current`
+* Rubrik Lehrbetrieb: `/Students/{{id}}/ApprenticeshipContracts/Current`
+  * Lehrbetrieb über `/ApprenticeshipManagers/{Id}`:
+    * Adresse: `CompanyName`, `CompanyNameAddition`, `AddressLine1`, `AddressLine2`, `PostalCode` `Location`
+    * Koordinaten: `BusinessPhone` Telefon Geschäft `Email`
+  * Lehrzeit: `ApprenticeshipContracts.ContractDateFrom`, `ApprenticeshipContracts.ContractDateTo`
+  * Berufsbildner/in über `/JobTrainers/{Id}`:
+    * Name: `LastName` `FirstName`
+    * Koordinaten: `PhoneBusiness`, `PhoneMobile`, `Email`
