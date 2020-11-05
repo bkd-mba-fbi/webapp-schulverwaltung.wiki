@@ -72,7 +72,7 @@ Alle:
   * Sonst: `ConfirmationValue` wird nicht mitgeschickt
 * Beim Statuswechsel gibt es ein Debouncing von 3 Sekunden. Alle Statusänderungen (über mehrere Schüler hinweg) werden also gesammelt und erst bei einer Inaktivität von 3 Sekunden ausgeführt.
   * Der Statuswechsel wird optimistisch gerendert, d.h. ist gleich nach dem Klick sichtbar. Bei einem Fehler wird auf den vorherigen Status zurückgesetzt.
-  * Bei einem Statuswechsel des gleichen Schülers von Anwesend auf Verspätet (mit zwei Klicks innerhalb 3 Sekunden), wird nur ein Request ausgeführt.
+  * Bei einem Statuswechsel des gleichen Schülers mit zwei Klicks innerhalb 3 Sekunden, wird nur ein Request ausgeführt.
   * Bei einem Statuswechsel von unterschiedlichen Schülern (mit mehreren Klick, mit Pause < 3 Sekunden) werden die nötigen Requests nach `LessonId` gruppiert ausgeführt.
   * Dieses Feature kommt allerdings bei Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
 
@@ -162,7 +162,8 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 
 ### Bearbeiten
 * Auswahl entschuldigt oder unentschuldigt
-* `ConfirmationValue` Id des `AbsenceConfirmationState` bei "entschuldigt", `null` bei "unentschuldigt"
+  * entschuldigt: Id des entsprechenden `ConfirmationValue`, `AbsenceTypeId` des ausgewählten Grundes
+  * unentschuldigt:  Id des entsprechenden `ConfirmationValue`, `AbsenceTypeId` von abwesend
 * Liste mit Gründen:
   * Erscheint nur, wenn für mind. eine Lektion noch kein Grund erfasst wurde
   * Der Grund wird nur für Absenzen übernommen, bei denen noch kein Grund erfasst wurde
@@ -221,14 +222,19 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 * Klick auf den Namen führt auf das Lernenden-Profil
 
 ### Bearbeiten
-* Absenz Dropdown
+* Absenz: Dropdown entschuldigt
     * Sortierung nach `Sort`
-    * Dropdown `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
-* Freier Halbtag wird nur angezeigt wenn `PresenceTypes?filter.Active==true`
+    * `NeedsConfirmation==true && Id!==settings.absencePresenceTypeId && Active==true`
+    * Ist in der/den ausgewählten Lektion/en der gleiche Grund vorhanden, wird er als Vorauswahl eingeblendet
+    * Ist ein Grund vorhanden, wird er mit "zu bestätigen" bzw. "zu kontrollieren" übernommen
+* Freier Halbtag wird nur angezeigt, wenn `PresenceTypes?filter.Active==true`
+* Vorfall: Dropdown
+  * Sortierung nach `Sort`
+  * `IsIncident==true && Active==true`
 
 **Bulk requests**
 
-Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,7395495,7395496],"PersonIds":[41001],"AbsenceTypeId":12,"ConfirmationValue":220}`
+Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494,7395495,7395496],"PersonIds":[41001],"AbsenceTypeId":12,"ConfirmationValue":220}`
 
 * Absenz:
   * entschuldigt: `/LessonPresences/Edit` mit `PresenceTypeId: Id des ausgewählten PresenceType im Dropdown`, `ConfirmationValue: settings.excusedAbsenceStateID`
@@ -236,7 +242,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
   * zu bestätigen: `/LessonPresences/Edit` mit `PresenceTypeId: settings.absencePresenceType`, `ConfirmationValue: settings.unconfirmedAbsenceStateID`
 * Dispensation: `/LessonPresences/Edit` mit `PresenceTypeId: settings.dispensationPresenceTypeID`, `ConfirmationValue: null`
 * Freier Halbtag: `/LessonPresences/Edit` mit `PresenceTypeId: settings.halfdayPresenceTypeID`, `ConfirmationValue: null`
-* Verspätung: `/LessonPresences/Edit` mit `PresenceTypeId: settings.latePresenceTypeID`, `ConfirmationValue: null`
+* Vorfall: `/LessonPresences/Edit` mit `PresenceTypeId` des entsprechenden Vorfalls, `ConfirmationValue: null`
 * Anwesend: `/LessonPresences/Reset` mit `WithComment: false`
 
 ***
@@ -267,7 +273,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. bsp. `{"LessonIds":[7395494,
   * `TotalAbsencesValidExcuse` Entschuldigt
   * `TotalAbsencesWithoutExcuse` Unentschuldigt
   * `TotalAbsencesUnconfirmed` Offen
-  * `TotalIncidents` Verspätung
+  * `TotalIncidents` Vorfälle
   * `TotalHalfDays` Halbtage
 * Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
 * Klick auf den Namen führt auf das Lernenden-Profil
