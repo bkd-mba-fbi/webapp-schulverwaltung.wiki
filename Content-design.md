@@ -23,16 +23,19 @@ Alle:
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
 * Scrollposition wird wiederhergestellt beim Wechsel vom Profil
 
-### Switcher
-* Anzeige der aktuellen bzw. der nächsten Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
-* Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown grau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein. Lange Fächernamen werden ellipsiert.
-  * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.StudyClassNumber`
+### Header
+* Anzeige der aktuellen Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
+* Lektionen mit gleicher Lehrkraft und Zeit werden zusammen dargestellt, alle Lernenden in alphabetischer Reihenfolge
+* Zeile 1:
+  * Datum mit Kalender und Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
+  * `LessonPresences.LessonDateTimeFrom` Datum der Lektion (Datumteil)
+  * `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
+* Zeile 2: `LessonPresences.EventDesignation` Name der Lektion; bei mehreren zusammengeschlossenen Lektionen werden unterschiedliche `LessonPresences.EventDesignation` kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
+* Zeile 3: `LessonPresences.StudyClassNumber` Klassennummer; bei mehreren zusammengeschlossenen Lektionen werden unterschiedliche `LessonPresences.StudyClassNumber` kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
+* Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown blau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
+  * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`
   * Zeile 2: `LessonPresences.EventDesignation`
-* Kalender: Datepicker in der Browsersprache, Anzeige der ersten Lektion des gewählten Tages (ausser bei heute)
-* `LessonPresences.EventDesignation` Name der Lektion
-* `LessonPresences.StudyClassNumber` Klassennummer
-* `LessonPresences.LessonDateTimeFrom` Datum der Lektion (Datumteil)
-* `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
+  * Zeile 3: `LessonPresences.StudyClassNumber`
 
 ### Weitere Elemente
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
@@ -116,6 +119,7 @@ Alle:
   * Berufsbildner/in über `/JobTrainers`:
     * Name: `LastName` `FirstName`
     * Koordinaten: `PhoneBusiness`, `PhoneMobile`, `Email`
+* Rubrik Gemeldete Absenzen: `/LessonPresences/?filter.StudentRef=={id}&filter.ConfirmationStateId=={settings.checkableAbsenceStateId}`
 * Rubrik Offene Absenzen: Gleich geladen wie im Arbeitsgebiet [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
   * Bearbeiten via Icon Bleistift
   * Nach Bearbeitung zurück auf Lernenden-Profil
@@ -318,6 +322,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 
 ### Weitere Absenzen und Vorfälle
 * Es werden nur LessonIds verarbeitet, die mit dem Endpunkt `/TimetableEntries` geliefert werden
+* Rubrik Gemeldete Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences`
 * Rubrik Entschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences`
 * Rubrik Unentschuldigte Absenzen: laden via `/Students/{token.payload.id_person}/LessonAbsences` 
 * Rubrik Vorfälle: laden via `/Students/{token.payload.id_person}/LessonIncidents`
