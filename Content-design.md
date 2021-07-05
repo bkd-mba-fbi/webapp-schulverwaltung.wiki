@@ -11,6 +11,7 @@ Lernende:
 
 Alle:
 * [Mein Profil](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#mein-profil)
+* [Einstellungen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#einstellungen)
 
 ***
 ## Präsenzkontrolle
@@ -31,28 +32,32 @@ Alle:
   * `LessonPresences.LessonDateTimeFrom` Datum der Lektion (Datumteil)
   * `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
 * Zeile 2: `LessonPresences.EventDesignation` Name der Lektion; bei mehreren zusammengeschlossenen Lektionen werden unterschiedliche `LessonPresences.EventDesignation` kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
-* Zeile 3: `LessonPresences.StudyClassNumber` Klassennummer; bei mehreren zusammengeschlossenen Lektionen werden unterschiedliche `LessonPresences.StudyClassNumber` kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
+* Zeile 3: `LessonPresences.StudyClassNumber` Klassennummer(n); mehrere Klassen werden kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
+* Zeile 4: Counter anwesend, abwesend, zu kontrollieren, abwesend in Vorlektion des aktuellen Tages
 * Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown blau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
   * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`
   * Zeile 2: `LessonPresences.EventDesignation`
-  * Zeile 3: `LessonPresences.StudyClassNumber`
+  * Zeile 3: `LessonPresences.StudyClassNumber` Klassennummer(n); mehrere Klassen werden kommagetrennt dargestellt
 
 ### Weitere Elemente
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
-* Fotoansicht (Default beim Laden) und Listenansicht
-  * Fotos rechteckig 4:3
-  * falls kein Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
+* Foto- oder Listenansicht
+  * Initial Fotoansicht
+  * Einstellung wird in den Benutzereinstellungen gespeichert, Key `"presenceControlViewMode": {"presenceControl":"grid/list"}`
   * Anordnung der Kacheln von links nach rechts und von oben nach unten (Listenansicht: 1 Zeile pro Person)
-* Suche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe
+  * Fotoansicht: Fotos rechteckig 4:3; ohne Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
+* Volltextsuche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
 
 ### Liste der Lernenden
 * `LessonPresences.StudentFullName` Nachname Vornamen; Sortierung A-Z
 * `LessonPresences` beinhalten alle Lernenden, unabhängig vom Status (Hinweis: Einschränkung auf Lektionen von Anmeldungen mit OK-Status)
 * Gruppierung der Liste nach `LessonRef.Id`
 
-### Lektionen
-* Blocklektionen: `LessonPresences.EventRef.Id` und `LessonPresences.StudentRef.Id` sind identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Blocklektionen sind per Default alle ausgewählt und alle abwählbar
-* `LessonPresences.WasAbsentInPrecedingLesson` in Vorlektion abwesend, nur für `/LessonPresences/Today`
+### Blocklektionen
+* Kriterien: gleiche Lehrkraft, gleiche Klasse(n), max. 30 Minuten Abstand zwischen den Lektionen (damit inkl. grosse Pause aber exkl. Mittagspause)
+  => von gleicher Lehrkraft unterrichtete Fächer gelten auch als Blocklektionen, wenn Fächer (Modulanlässe) anders heissen (Grund: vereinfachte Erfassung von Abwesenheiten)
+* `LessonPresences.StudentRef.Id` ist identisch und Statuswechsel ist gemäss Regeln unten erlaubt. Blocklektionen sind per Default alle ausgewählt und alle abwählbar
+* Die Lektion, von der aus der Aufruf des Modals erfolgt, ist fett markiert
 
 ### Präsenzstatus
 * `LessonPresence.PresenceTypeRef.Id == PresenceTypes.Id` Mapping zum Status
@@ -67,6 +72,7 @@ Alle:
     * Kein PresenceType und `LessonPresences.ConfirmationStateId === null`
     * Default Absenz (`PresenceType.Id === settings.absencePresenceTypeId`) und `LessonPresences.ConfirmationStateId === settings.unconfirmedAbsenceStateId`
     * Zu kontrollieren
+  * Statuswechsel von abwesend (ohne Grund) > anwesend: `/LessonPresences/Reset` mit `WithComment: true`
 * `PresenceTypes.Designation` Statusname; wird angezeigt, wenn
   * der Status "zu kontrollieren" ist
   * ein Statuswechsel nicht erlaubt ist
@@ -77,12 +83,18 @@ Alle:
   * Der Statuswechsel wird optimistisch gerendert, d.h. ist gleich nach dem Klick sichtbar. Bei einem Fehler wird auf den vorherigen Status zurückgesetzt.
   * Bei einem Statuswechsel des gleichen Schülers mit zwei Klicks innerhalb 3 Sekunden, wird nur ein Request ausgeführt.
   * Bei einem Statuswechsel von unterschiedlichen Schülern (mit mehreren Klick, mit Pause < 3 Sekunden) werden die nötigen Requests nach `LessonId` gruppiert ausgeführt.
-  * Dieses Feature kommt allerdings bei Blocklektionen kaum zum Zug, da wegen der Lektionswahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
+  * Dieses Feature kommt allerdings bei Blocklektionen kaum zum Zug, da wegen der Lektionenwahl im Dialog die Aktionen mehrheitlich länger als 3 Sekunden dauern.
 
 ### Hinweis zu offenen Absenzen
 * Wenn offene Absenzen vorhanden sind, erscheint ein roter Hinweis unter dem Namen. Klick auf Hinweis führt auf Lernenden-Profil.
 * Daten werden analog "Offene Absenzen" geladen (zwei Requests – Fachlehrkraft sieht Markierung nur, wenn nicht die Klassenlehrkraft die Absenzen bestätigt).
-* Aktualisieren, wenn Modul neu geladen oder ein anderer Tag gewählt wird. Plus Polling, dessen Zeit in settings.js definiert werden kann.
+* Aktualisieren, wenn Modul neu geladen oder ein anderer Tag gewählt wird. Plus Polling, dessen Zeit in `settings.js` definiert werden kann.
+
+### Hinweis zu Abwesenheiten in Vorlektionen des aktuellen Tages anderer Lehrkräfte
+* Info-Button erscheint bei Lernenden, sofern Absenzen anderer Fachlehrkräfte am ausgewählten Tag vor der aktuell angezeigten Lektion bestehen.
+* Unabhängig von der `ConfirmationStateId`, gilt also für alle 4 `ConfirmationStates`
+* Endpunkt `/LessonTeachers/except/{idPersonToken}/LessonAbsences?expand=LessonRef`
+* Mit Klick auf den Info-Button erscheint ein Modal mit `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo` `LessonPresences.EventDesignation`: `LessonPresences.Type`
 
 ### Vorfall erfassen
 * Vorfälle via /`PresenceTypes/, Filter `Active && IsIncident`
@@ -147,7 +159,7 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 
 ### Liste
 * Sind keine Einträge vorhanden, wird ein entsprechender Text angezeigt
-* Suche: Filter, der die Liste der Lernenden nach "Nachname", "Vorname" und "Klasse" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe
+* Volltextsuche: Filter, der die Liste der Lernenden nach "Nachname", "Vorname" und "Klasse" filtert, keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
 * Sortierung
   * `Sort1` nach Name (A-Z), `Sort2` nach Datum (älteste Absenz zuerst) (Default)
   * `Sort1` nach Name (Z-A), `Sort2` nach Datum (älteste Absenz zuerst)
@@ -159,10 +171,23 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 
 ### Detail
 * `LessonPresences.EventDesignation`, `LessonPresences.StudyClassNumber`
-* `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.TeacherInformation`
+* `LessonPresences.TeacherInformation`
+* `LessonPresences.LessonDateTimeFrom` (Datumteil), vor {X} Tagen
+* `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, 
 * `PresenceTypes.Designation` Grund
 * Sobald mind. 1 Eintrag ausgewählt wurde, kann die Aktion "Bearbeiten" erfolgen
 * Über die Checkbox "Alle" können alle Einträge zusammen ausgewählt werden
+* E-Mail zur Erinnerung verschicken via Brief-Icon (immer aktiv):
+  * Mit Klick auf das Icon wird das auf dem Client installierte E-Mail-Programm geöffnet
+  * Betreff: Erinnerung offene Absenzen | Rappel sur les absences en suspens
+  * Endpunkt `/LessonPresences`
+    * Im Body werden alle offenen Absenzen der Schülerin aufgeführt (eine Selektion einzelner Einträge hat keine Auswirkung)
+    * Bitte entschuldigen Sie folgende offenen Absenzen: | Veuillez excuser les absences en suspens suivantes :
+    * `LessonPresences.EventDesignation`, `LessonPresences.LessonDateTimeFrom` (Datumteil), `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`, `LessonPresences.Type`
+    * Deutsch-S1, 22.04.2021, 09:00-09:45, Krankheit
+  * Endpunkt `/Persons/?filter.Id=={personId}&fields=FormOfAddress,Email`
+    * Empfängeradresse: Eigenschaft `E-Mail`
+    * E-Mail in der Korrespondenzsprache der Empfängerin (Schülerin): erste zwei Zeichen (de/fr) der Eigenschaft `FormOfAddress`
 
 ### Bearbeiten
 * Auswahl entschuldigt oder unentschuldigt
@@ -187,15 +212,17 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
   * Absenzen-Administrator/in: alle Lektionen aller Lernenden
 
-### Suchkriterien
+### Volltextsuche: Kriterien
 * Mind. 1 Feld muss einen Wert haben, damit die Suche durchgeführt werden kann 
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
+* Suchbegriff löschen über X
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
   * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
   * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
   * Datum von
   * Datum bis
+* Kriterien mit Multiselect:
   * Status `GET /DropDownItems/AbsenceConfirmationStates`, Sortierung nach `Value`
   * Grund `GET /PresenceTypes?filter.Active==true`, Sortierung nach `Sort`
   * Vorfall `GET /PresenceTypes?filter.IsIncident==true&filter.Active==true`, Sortierung nach `Sort`
@@ -247,7 +274,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 * Dispensation: `/LessonPresences/Edit` mit `PresenceTypeId: settings.dispensationPresenceTypeID`, `ConfirmationValue: null`
 * Freier Halbtag: `/LessonPresences/Edit` mit `PresenceTypeId: settings.halfdayPresenceTypeID`, `ConfirmationValue: null`
 * Vorfall: `/LessonPresences/Edit` mit `PresenceTypeId` des entsprechenden Vorfalls, `ConfirmationValue: null`
-* Anwesend: `/LessonPresences/Reset` mit `WithComment: false`
+* Anwesend: `/LessonPresences/Reset` mit `WithComment: true`
 
 ***
 ## Auswertung
@@ -259,9 +286,10 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
   * Absenzen-Administrator/in: alle Lektionen aller Lernenden
 
-### Suchkriterien
+### Volltextsuche: Kriterien
 * Mind. 1 Feld muss einen Wert haben, damit die Suche durchgeführt werden kann 
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
+* Suchbegriff löschen über X
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
   * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Designation (Number)`
@@ -317,7 +345,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 * Grund erfassen oder ändern: `LessonPresences/Edit` mit Body `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`
 * Es muss ein Grund erfasst sein, damit der Report für die Lektion aufgerufen werden kann; sonst: Hinweis dazu erscheint
 * Sobald mind. 1 Lektion mit Grund und keine ohne Grund ausgewählt wurde, kann die Aktion "Drucken" erfolgen
-* Der availability check für den Report wird mit der ersten offenen Absenz gemacht: `/CrystalReports/AvailableReports/Person?ids={studentConfirmationReportId in settings.js}&keys={id}`
+* Der Availability Check für den Report wird mit allen offenen Absenzen gemacht: `/CrystalReports/AvailableReports/Person?ids={studentConfirmationReportId in settings.js}&keys={Id}`, wobei die `Ids={LessonAbsences.LessonRef.Id_RegistrationId}` kommagetrennt aufgeführt werden
 * Aufruf Report: `/Files/CrystalReports/Praesenzinformation/{settings.report.confirmationStudent}?ids={LessonAbsences.LessonRef.Id_RegistrationId}&token={token}`, wobei die `Ids={LessonAbsences.LessonRef.Id_RegistrationId}` kommagetrennt in der URL aufgeführt werden
 
 ### Weitere Absenzen und Vorfälle
@@ -364,3 +392,20 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * Berufsbildner/in über `/JobTrainers/{Id}`:
     * Name: `LastName` `FirstName`
     * Koordinaten: `PhoneBusiness`, `PhoneMobile`, `Email`
+
+***
+## Einstellungen
+* Initial load bei Start des Moduls `GET /UserSettings/Cst` speichern in `sessionStorage` mittels Key `userSettings`
+* Löst der/die Benutzer/in eine Änderung der `/UserSettings/Cst` aus, wird mittels `PATCH /UserSettings/Cst` und im `sessionsStorage` genau diese Einstellung aktualisiert.
+
+### Benachrichtigungen abonnieren
+* Web (GUI), per E-Mail und/oder per SMS
+* Einstellungen werden in den Benutzereinstellungen gespeichert, Key `"notification": {"gui":false/true,"mail":false/true,phoneMobile":false/true}`
+
+### Benachrichtigungen im GUI (Glocke)
+* Glocke von allen Arbeitsgebieten aus sichtbar
+* Batch Count sichtbar bei Benachrichtigungen > 0
+* Laden via Komponente Benutzereinstellungen `/UserSettings/Cst` `"Key": "notificationData" "Value": "JSON mit html data"`
+* Klick auf Icon Abfalleimer zur Löschung einzelner Benachrichtigungen, Aktualisierung der Komponente `notificationData` in den Benutzereinstellungen `/UserSettings/Cst`, decrement-Zähler Glocke
+* Button "Alle löschen", Aktualisierug der Komponente `notificationData` in den Benutzereinstellungen `/UserSettings/Cst`, Zähler Glocke auf 0
+* Polling-Intervall via `settings.notificationRefreshTime`
