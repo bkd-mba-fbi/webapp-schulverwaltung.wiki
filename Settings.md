@@ -22,3 +22,13 @@ Absenzbestätigungen
 Reports
 * `personMasterDataReportId` IdBericht des Reports unter Mein Profil (Stammblatt); 0 = kein Report
 * `studentConfirmationReportId` IdBericht des Reports unter Meine Absenzen > Rubrik Offene Absenzen (Entschuldigungsformular); 0 = kein Report
+
+X-Role-Restriction
+* `headerRoleRestriction` Rolle(n), die Requests in den unten aufgeführten Modulen ausführen dürfen. Der X-Role-Restriction Header wird nur anhand des settings.js gesetzt, wenn es einen entsprechenden Eintrag gibt und er nicht bereits im Request gesetzt ist.
+  * `myAbsences`
+  * `presenceControl` 
+  * `openAbsences`
+  * `editAbsences`
+
+Benachrichtigungen
+* `notificationRefreshTime` Polling-Intervall
