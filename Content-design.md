@@ -16,11 +16,12 @@ Alle:
 ***
 ## Präsenzkontrolle
 * Endpunkte
-  * Wenn Datum heute ist: `GET /LessonPresences/Today`
-  * Bei beliebigem Datum: `GET /LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
+  * Ausgewähltes Datum: `GET /LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
   * `GET /PresenceTypes`
   * `GET /Students`, `/Students/{{id}}/LegalRepresentatives`, `/Students/{{id}}/ApprenticeshipContract/Current`
   * `GET /Files/personPictures/{{studentId}}?token={{accessToken}}`
+  * `GET /Events`
+  * `GET /Subscriptions`
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
 * Scrollposition wird wiederhergestellt beim Wechsel vom Profil
 
@@ -33,7 +34,7 @@ Alle:
   * `LessonPresences.LessonDateTimeFrom` `LessonPresences.LessonDateTimeTo` Zeit (von/bis) der Lektion ISO 8601 lokale Zeit (Zeitteil)
 * Zeile 2: `LessonPresences.EventDesignation` Name der Lektion; bei mehreren zusammengeschlossenen Lektionen werden unterschiedliche `LessonPresences.EventDesignation` kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
 * Zeile 3: `LessonPresences.StudyClassNumber` Klassennummer(n); mehrere Klassen werden kommagetrennt dargestellt. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
-* Zeile 4: Counter anwesend, abwesend, zu kontrollieren, abwesend in Vorlektion des aktuellen Tages
+* Zeile 4: Counter anwesend, abwesend, zu kontrollieren, abwesend in Vorlektionen des aktuellen Tages
 * Dropdown mit den eigenen Lektionen des heutigen Tages. Die in der Präsenzkontrolle (im Hintergrund) angezeigte Lektion ist im Dropdown blau hinterlegt. In der Tablet und Desktop-Ansicht nimmt das Dropdown nicht die gesamte Breite ein. Ist der Text auf einer Zeile zu lang, wird er ellipsiert.
   * Zeile 1: `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo`
   * Zeile 2: `LessonPresences.EventDesignation`
@@ -41,12 +42,25 @@ Alle:
 
 ### Weitere Elemente
 * Spinner nur beim Wechsel auf anderen Kalendertag (nicht beim Laden der aktuellen Lektion)
+* Volltextsuche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
 * Foto- oder Listenansicht
   * Initial Fotoansicht
   * Einstellung wird in den Benutzereinstellungen gespeichert, Key `"presenceControlViewMode": {"presenceControl":"grid/list"}`
   * Anordnung der Kacheln von links nach rechts und von oben nach unten (Listenansicht: 1 Zeile pro Person)
   * Fotoansicht: Fotos rechteckig 4:3; ohne Foto: Platzhalterbild wird angezeigt (Fallback über Angabe einer zweiten URL beim `background-image`)
-* Volltextsuche: Filter, der die Liste der Lernenden nach "Nachname" und "Vorname" filtert (Client-seitig), keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
+* Gruppeneinteilung
+  * `/Events/{EventId}/SubscriptionDetails` Anzeige des Icons Gruppe, wenn Anmeldedetail ID 3843 "Gruppe" auf den betroffenen Modulanlässen hinterlegt ist
+    * Bei gleichzeitigem Unterricht (mehrere Events) muss der Request für jeden Event gemacht werden
+    * Wenn bei gleichzeitigem Unterricht bei einem Event das AD nicht vorhanden ist, wird die Gruppeneinteilung nicht angeboten
+  * Tabelle zur Einteilung der Gruppen mit Multiselektion
+    * Stift aktiv ab 1 selektierten Person -> Modal zur Auswahl der Gruppe
+    * Tabelle sortierbar nach Name und nach Gruppe (zur Kontrolle der Einteilung)
+  * Auswahl wird in den Benutzereinstellungen als Array gespeichert und geladen `presenceControlGroupView`: `[ {"eventId": 1234, "group": "A"},{"eventId": 5678, "group": "B"} ]`
+    * Bei Auswahl einer anderen Gruppe wird der entsprechende Eintrag in den Benutzereinstellungen aktualisiert
+    * Bei Auswahl keiner Gruppe wird der entsprechende Eintrag in den Benutzereinstellungen gelöscht
+  * Lesen einer Gruppe: `/Subscriptions/{RegistrationRef.Id}/SubscriptionDetails`, Suche nach `VssId` = 3843, Eigenschaft `Value` = aktueller Wert
+  * Anzeige und Auswahl: Eigenschaften `DropdownItems.Key`, `DropdownItems.Value`
+  * Schreiben einer Gruppe: `PUT /SubscriptionDetails/{SubscriptionDetails.Id}`
 
 ### Liste der Lernenden
 * `LessonPresences.StudentFullName` Nachname Vornamen; Sortierung A-Z
@@ -93,7 +107,7 @@ Alle:
 ### Hinweis zu Abwesenheiten in Vorlektionen des aktuellen Tages anderer Lehrkräfte
 * Info-Button erscheint bei Lernenden, sofern Absenzen anderer Fachlehrkräfte am ausgewählten Tag vor der aktuell angezeigten Lektion bestehen.
 * Unabhängig von der `ConfirmationStateId`, gilt also für alle 4 `ConfirmationStates`
-* Endpunkt `/LessonTeachers/except/{idPersonToken}/LessonAbsences?expand=LessonRef`
+* Endpunkt `/LessonTeachers/except/{TeacherTokenIdPerson}/LessonAbsences?expand=LessonRef&filter.Student=;{id};{id}`, Einschränkung auf die in der aktuellen Lektion aufgeführten Lernenden
 * Mit Klick auf den Info-Button erscheint ein Modal mit `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo` `LessonPresences.EventDesignation`: `LessonPresences.Type`
 
 ### Vorfall erfassen
@@ -187,7 +201,7 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
     * Deutsch-S1, 22.04.2021, 09:00-09:45, Krankheit
   * Endpunkt `/Persons/?filter.Id=={personId}&fields=FormOfAddress,Email`
     * Empfängeradresse: Eigenschaft `E-Mail`
-    * E-Mail in der Korrespondenzsprache der Empfängerin (Schülerin): erste zwei Zeichen (de/fr) der Eigenschaft `FormOfAddress`
+    * E-Mail in der Token-Sprache (Sprache von Evento Web der Lehrperson/Absenderin)
 
 ### Bearbeiten
 * Auswahl entschuldigt oder unentschuldigt
@@ -219,7 +233,7 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
   * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
-  * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
+  * Klasse `GET /StudyClasses/?fields=Id,Number,IsActive&?filter.Number=~*DHF2018a*`, nur aktive Klassen (OK-Status)
   * Datum von
   * Datum bis
 * Kriterien mit Multiselect:
@@ -281,6 +295,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 * Endpunkte
   * `GET /Students`
   * `GET /LessonPresences/Statistics`
+  * `GET /CrystalReport` 
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
@@ -293,7 +308,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 * Kriterien mit Dropdowns:
   * Name `GET /Students?filter.FullName=~*john*`
   * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Designation (Number)`
-  * Klasse `GET /StudyClasses?filter.Number=~*DHF2018a*`
+  * Klasse `GET /StudyClasses/?fields=Id,Number,IsActive&?filter.Number=~*DHF2018a*`, nur aktive Klassen (OK-Status)
 
 ### Tabelle
 * Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
@@ -309,6 +324,10 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * `TotalHalfDays` Halbtage
 * Paginierung: siehe [Absenzen bearbeiten - Tabelle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#tabelle)
 * Klick auf den Namen führt auf das Lernenden-Profil
+* Report:
+  * Aufruf: `/Files/CrystalReports/Praesenzinformation/{settings.report.statistics}?ids={LessonPresences.LessonRef_RegistrationRef.Id}&token={token}`, wobei die `Ids={LessonPresences.LessonRef_RegistrationRef.Id}` kommagetrennt in der URL aufgeführt werden
+  * Einschränkung auf `filter.TypeRef=>0`
+  * Request `/LessonPresences/?filter.StudyClassRef==5976&filter.TypeRef=>0&fields=LessonRef,RegistrationRef,StudentRef,EventRef,StudyClassRef,TypeRef`; wenn der Request leer ist, wird kein PDF-Icon angezeigt
 
 ***
 ## Meine Absenzen
@@ -324,7 +343,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * Keine Datumsauswahl in der Vergangenheit (vor heute) möglich
   * Wird "Datum von" geändert, übernimmt "Datum bis" automatisch diesen Wert, wenn noch leer
 * Anzeige der Lektionen:
-  * Lektionsdaten laden via `/Students/{token.payload.id_person}/TimetableEntries?filter.From=>yyyy-mm-dd&filter.To=<yyyy-mm-dd&&fields=Id,From,To,EventNumber,EventDesignation,EventManagerInformation`
+  * Lektionsdaten laden via `/Students/{token.payload.id_person}/TimetableEntries/CurrentSemester?filter.From=>yyyy-mm-dd&filter.To=<yyyy-mm-dd&&fields=Id,From,To,EventNumber,EventDesignation,EventManagerInformation`
   * Offene Absenzen, entschuldigte und unentschuldigte Absenzen laden via `/Students/{token.payload.id_person}/LessonAbsences?filter.LessonRef=;{TimetableEntries.Id}`
   * Vorfälle laden via `/Students/{token.payload.id_person}/LessonIncidents?filter.LessonRef=;{TimetableEntries.Id}`
   * Dispensationen laden via `/Students/{token.payload.id_person}/LessonDispensations?filter.LessonRef=;{TimetableEntries.Id}`
