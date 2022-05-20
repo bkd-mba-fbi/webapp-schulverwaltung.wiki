@@ -14,6 +14,9 @@ Alle:
 * [Einstellungen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#einstellungen)
 
 ***
+## Allgemein
+Damit im Stellvertreter-Modus mittels `X-Role-Restriction` die korrekten Rollen übergeben werden, wird das Token geprüft ob die Eigenschaft `holder_roles` vorhanden ist, falls ja wird die Eigenschaft `roles` mit `holder_roles` überschrieben, sonst wird `roles` benutzt.
+
 ## Präsenzkontrolle
 * Endpunkte
   * Ausgewähltes Datum: `GET /LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
