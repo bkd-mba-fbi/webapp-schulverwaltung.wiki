@@ -350,7 +350,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * GET `/Courses/?expand=EvaluationStatusRef,AttendanceRef,Classes,FinalGrades&filter.statusId=;settings.eventlist.statusfilter`
   * GET `/StudyClasses/FormativeAssessments?filter.IsActive==true` nur für X-Role-Restriction `ClassTeacherRole` entspricht dem Anlass-Code "Bewertung durch Lehrperson aktiv"
   * GET `/StudyClasses/?filter.IsActive==true` nur für X-Role-Restriction `ClassTeacherRole`
-  * GET `UserSettings/Cst`
+  * GET `/UserSettings/Cst`
 * X-Role-Restriction:
   * `TeacherRole`
   * `ClassTeacherRole` wenn im Token die `roles: ClassTeacherRole` vorhanden ist
@@ -359,25 +359,28 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 * Volltextsuche: Filter, der die Spalten "Bezeichnung" und "Bewertung", keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
 * Sortierung: alphabetisch nach Bezeichnung
 * `Courses` Fächer: `Designation`, `Classes[x].Number` (kommagetrennt)
-* `StudyClasses` Klassen: `Number` -> Link: `settings.eventlist.eventdetail` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* `StudyClasses` Klassen: `Number` -> Link gemäss `settings.eventlist.eventdetail` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
 * `DateFrom`-`DateTo` Anlassdatum von/bis
 AttendanceRef.StudentCount
-* Anlässe mit folgenden Bedingungen werden dargestellt: `EvaluationStatusRef.HasReviewOfEvaluationStarted === false || FinalGrades === null (expand=FinalGrades)`
+* Anlässe mit folgenden Bedingungen werden dargestellt:
+  * Modulanlässe und Kurse: Status gemäss `settings.eventlist.statusfilter`
+  * Klassen: `/StudyClasses/?filter.IsActive==true` Der Status der Klasse ist aktiv
+  * `EvaluationStatusRef.HasReviewOfEvaluationStarted === false || FinalGrades === null (expand=FinalGrades)`
 
-### Status
+### Bewertung
 * Bewertung
-  * Events aus dem Endpunkt `/StudyClasses/FormativeAssessments`
-  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+  * Events aus dem Endpunkt `/StudyClasses/FormativeAssessments` Der Anlass-Code "Bewertung durch Leitungsperson" ist gesetzt
+  * Link gemäss `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
 * Bewertung bis `EvaluationStatusRef.EvaluationUntil` 
   * `EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil >= Date.Now && EvaluationStatusRef.HasTestGrading === false`
-  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
-* Zwischenbeurteilung 
+  * Link gemäss `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* Zwischenbewertung 
   * `EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil === null && EvaluationStatusRef.HasTestGrading === false`
-  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+  * Link gemäss `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
 * Tests erfassen (Link auf Tests)
-  * Label: `locals.{lang}.events.state.events.state.add-tests` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === false`
-  * Label: `locals.{lang}.events.state.intermediate-rating` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil === null`
-  * Label: `locals.{lang}.events.state.rating-until` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil >= Date.Now`
+  * Label gemäss `locals.{lang}.events.state.events.state.add-tests` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === false`
+  * Label gemäss `locals.{lang}.events.state.intermediate-rating` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil === null`
+  * Label gemäss `locals.{lang}.events.state.rating-until` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil >= Date.Now`
 
 ***
 ## Meine Absenzen
