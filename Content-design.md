@@ -1,32 +1,39 @@
 Das Modul besteht aus folgenden Arbeitsgebieten:
 
-Lehrkräfte
-* [Präsenzkontrolle](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#präsenzkontrolle)
-* [Offene Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#offene-absenzen)
-* [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
-* [Auswertung](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#auswertung)
+Lehrpersonen
+* [Präsenzkontrolle](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#präsenzkontrolle)
+* [Offene Absenzen](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#offene-absenzen)
+* [Absenzen bearbeiten (suchen, erfassen, löschen)](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#absenzen-bearbeiten-suchen-erfassen-löschen)
+* [Auswertung](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#auswertung)
+* [Liste der Anlässe](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#liste-der-anlässe)
+* Tests
 
 Lernende:
-* [Meine Absenzen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#meine-absenzen)
+* [Meine Absenzen](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#meine-absenzen)
 
 Alle:
-* [Mein Profil](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#mein-profil)
-* [Einstellungen](https://github.com/erz-mba-fbi/absenzenmanagement/wiki/Content-design#einstellungen)
+* [Mein Profil](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#mein-profil)
+* [Einstellungen](https://github.com/bkd-mba-fbi/webapp-schulverwaltung/wiki/Content-design#einstellungen)
 
 ***
 ## Allgemein
-Damit im Stellvertreter-Modus mittels `X-Role-Restriction` die korrekten Rollen übergeben werden, wird das Token geprüft ob die Eigenschaft `holder_roles` vorhanden ist, falls ja wird die Eigenschaft `roles` mit `holder_roles` überschrieben, sonst wird `roles` benutzt.
+Damit im Stellvertretungsmodus mittels `X-Role-Restriction` die korrekten Rollen übergeben werden, wird geprüft, ob im Token die Eigenschaft `holder_roles` vorhanden ist. Falls ja, wird die Eigenschaft `roles` mit `holder_roles` überschrieben, sonst wird `roles` benutzt.
 
 ## Präsenzkontrolle
 * Endpunkte
-  * Ausgewähltes Datum: `GET /LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
-  * `GET /PresenceTypes`
-  * `GET /Students`, `/Students/{{id}}/LegalRepresentatives`, `/Students/{{id}}/ApprenticeshipContract/Current`
-  * `GET /Files/personPictures/{{studentId}}?token={{accessToken}}`
-  * `GET /Events`
-  * `GET /Subscriptions`
+  * Ausgewähltes Datum: GET `/LessonPresences?filter.LessonDateTimeFrom==2019-10-14`
+  * GET `/PresenceTypes`
+  * GET `/DropDownItems/AbsenceConfirmationStates`
+  * GET `/Persons/me`
+  * GET `/LessonTeachers/except/{TeacherTokenIdPerson}/LessonAbsences?expand=LessonRef&filter.Student=;{id};{id}`
+  * GET `/Students`, `/Students/{{id}}/LegalRepresentatives`, `/Students/{{id}}/ApprenticeshipContract/Current`
+  * GET `/Files/personPictures/{{studentId}}?token={{accessToken}}`
+  * GET `/Events/{EventId}/SubscriptionDetails`
+  * GET `/LessonPresences/?filter.ConfirmationStateId=219&filter.HasStudyCourseConfirmationCode==true`
+  * GET `/LessonPresences/?filter.ConfirmationStateId=219&filter.HasStudyCourseConfirmationCode==false`
+  * GET `/User/Settigs/Cst`
 * X-Role-Restriction: `LessonTeacherRole` -> Fachlehrkräfte, die als Ressource erfasst sind und mind. eine Lektionsbelegung haben
-* Scrollposition wird wiederhergestellt beim Wechsel vom Profil
+* Scrollposition wird wiederhergestellt beim Wechsel vom Dossier
 
 ### Header
 * Anzeige der aktuellen Lektion des heutigen Tages. Wird die Seite neu geladen, wird die aktuelle Lektion gemäss Uhrzeit aktualisiert. Findet heute keine Lektion statt, erscheint ein entsprechender Text.
@@ -114,10 +121,10 @@ Damit im Stellvertreter-Modus mittels `X-Role-Restriction` die korrekten Rollen 
 * Mit Klick auf den Info-Button erscheint ein Modal mit `LessonPresences.LessonDateTimeFrom`-`LessonPresences.LessonDateTimeTo` `LessonPresences.EventDesignation`: `LessonPresences.Type`
 
 ### Vorfall erfassen
-* Vorfälle via /`PresenceTypes/, Filter `Active && IsIncident`
+* Vorfälle via `/PresenceTypes`, Filter `Active && IsIncident`
 * Update Endpunkt `/LessonPresences/Edit`; Body: `{"LessonIds":[],"PersonIds":[],"PresenceTypeId":(Id)}`, debouncing wie beim Statuswechsel
 * Vorfälle können nur erfasst werden, wenn der Präsenzstatus anwesend (grün) ist
-* Der Radio button "Kein Vorfall" ist vorausgewählt, wenn noch kein Vorfall erfasst wurde
+* Der Radiobutton "Kein Vorfall" ist vorausgewählt, wenn noch kein Vorfall erfasst wurde
 * Ein erfasster Vorfall kann über den obersten Eintrag "Kein Vorfall" gelöscht werden
 
 ### Lernenden-Profil
@@ -165,10 +172,12 @@ Damit im Stellvertreter-Modus mittels `X-Role-Restriction` die korrekten Rollen 
 ***
 ## Offene Absenzen
 * Endpunkte
-    * `GET /LessonPresences/?
-filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/true`
-    * `GET /DropDownItems/AbsenceConfirmationStates`
-    * `GET /PresenceTypes`
+    * GET `/LessonPresences/?filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==true`
+    * GET `/LessonPresences/?filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false`
+    * GET `/Persons/?filter.Id=={personId}&fields=FormOfAddress,Email`
+    * GET `/PresenceTypes`
+    * GET `/DropDownItems/AbsenceConfirmationStates`
+    * GET `/User/Settigs/Cst`
 * X-Role-Restriction:
   * `LessonTeacherRole` wenn `HasStudyCourceConfirmationCode==false` -> Fachlehrkräfte, die als Ressource erfasst sind
   * `ClassTeacherRole` wenn `HasStudyCourceConfirmationCode==true` -> Klassenlehrkräfte, die als Ressource erfasst sind
@@ -220,10 +229,11 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 ***
 ## Absenzen bearbeiten (suchen, erfassen, löschen)
 * Endpunkte
-  * `GET /PresenceTypes/`
-  * `GET /DropDownItems/AbsenceConfirmationStates`
-  * `GET /Students`
-  * `GET /LessonPresences/`
+  * GET `/PresenceTypes/`
+  * GET `/DropDownItems/AbsenceConfirmationStates`
+  * GET `/Students`
+  * GET `/LessonPresences/`
+  * GET `/User/Settigs/Cst`
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
@@ -234,15 +244,15 @@ filter.ConfirmationStateId==219&filter.HasStudyCourseConfirmationCode==false/tru
 * Die Felder sind "Typeahead-Felder" und werden lazy geladen, wenn ein Suchterm eingegeben wird; Suche ab 3 Zeichen
 * Suchbegriff löschen über X
 * Kriterien mit Dropdowns:
-  * Name `GET /Students?filter.FullName=~*john*`
-  * Fach `GET /EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
-  * Klasse `GET /StudyClasses/?fields=Id,Number,IsActive&?filter.Number=~*DHF2018a*`, nur aktive Klassen (OK-Status)
+  * Name GET `/Students?filter.FullName=~*john*`
+  * Fach GET `/EducationalEvents/CurrentSemester?fields=Id,Designation,Number&filter.Designation=~*math*`; Anzeige vom Typeahead: `Desination (Number)`
+  * Klasse GET `/StudyClasses/?fields=Id,Number,IsActive&?filter.Number=~*DHF2018a*`, nur aktive Klassen (OK-Status)
   * Datum von
   * Datum bis
 * Kriterien mit Multiselect:
-  * Status `GET /DropDownItems/AbsenceConfirmationStates`, Sortierung nach `Value`
-  * Grund `GET /PresenceTypes?filter.Active==true`, Sortierung nach `Sort`
-  * Vorfall `GET /PresenceTypes?filter.IsIncident==true&filter.Active==true`, Sortierung nach `Sort`
+  * Status GET `/DropDownItems/AbsenceConfirmationStates`, Sortierung nach `Value`
+  * Grund GET `/PresenceTypes?filter.Active==true`, Sortierung nach `Sort`
+  * Vorfall GET `/PresenceTypes?filter.IsIncident==true&filter.Active==true`, Sortierung nach `Sort`
 
 ### Tabelle
 * Die Tabelle wird erst angezeigt, wenn die Suche durchgeführt wurde und Resultate gefunden wurden; gibt es keine Resultate wird stattdessen ein entsprechender Text angezeigt
@@ -296,9 +306,11 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 ***
 ## Auswertung
 * Endpunkte
-  * `GET /Students`
-  * `GET /LessonPresences/Statistics`
-  * `GET /CrystalReport` 
+  * GET `/PresenceTypes`
+  * GET `/Students`
+  * GET `/LessonPresences/Statistics`
+  * GET `/CrystalReport`
+  * GET `/User/Settigs/Cst`
 * Zugriff:
   * Fachlehrkraft: alle Lernenden der eigenen Lektionen
   * Klassenlehrkraft: alle Lektionen der Lernenden der eigenen Klasse(n)
@@ -333,12 +345,51 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
   * Request `/LessonPresences/?filter.StudyClassRef==5976&filter.TypeRef=>0&fields=LessonRef,RegistrationRef,StudentRef,EventRef,StudyClassRef,TypeRef`; wenn der Request leer ist, wird kein PDF-Icon angezeigt
 
 ***
+## Liste der Anlässe
+* Endpunkte
+  * GET `/Courses/?expand=EvaluationStatusRef,AttendanceRef,Classes,FinalGrades&filter.statusId=;settings.eventlist.statusfilter`
+  * GET `/StudyClasses/FormativeAssessments?filter.IsActive==true` nur für X-Role-Restriction `ClassTeacherRole` entspricht dem Anlass-Code "Bewertung durch Lehrperson aktiv"
+  * GET `/StudyClasses/?filter.IsActive==true` nur für X-Role-Restriction `ClassTeacherRole`
+  * GET `UserSettings/Cst`
+* X-Role-Restriction:
+  * `TeacherRole`
+  * `ClassTeacherRole` wenn im Token die `roles: ClassTeacherRole` vorhanden ist
+
+### Liste
+* Volltextsuche: Filter, der die Spalten "Bezeichnung" und "Bewertung", keine Limitierung auf Anzahl Buchstaben bei Eingabe, Suchbegriff löschen über X
+* Sortierung: alphabetisch nach Bezeichnung
+* `Courses` Fächer: `Designation`, `Classes[x].Number` (kommagetrennt)
+* `StudyClasses` Klassen: `Number` -> Link: `settings.eventlist.eventdetail` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* `DateFrom`-`DateTo` Anlassdatum von/bis
+AttendanceRef.StudentCount
+* Anlässe mit folgenden Bedingungen werden dargestellt: `EvaluationStatusRef.HasReviewOfEvaluationStarted === false || FinalGrades === null (expand=FinalGrades)`
+
+### Status
+* Bewertung
+  * Events aus dem Endpunkt `/StudyClasses/FormativeAssessments`
+  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* Bewertung bis `EvaluationStatusRef.EvaluationUntil` 
+  * `EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil >= Date.Now && EvaluationStatusRef.HasTestGrading === false`
+  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* Zwischenbeurteilung 
+  * `EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil === null && EvaluationStatusRef.HasTestGrading === false`
+  * Link: `settings.eventlist.evaluation` > Platzhalter `{id}` wird mit der ID des Objekts ersetzt
+* Tests erfassen (Link auf Tests)
+  * Label: `locals.{lang}.events.state.events.state.add-tests` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === false`
+  * Label: `locals.{lang}.events.state.intermediate-rating` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil === null`
+  * Label: `locals.{lang}.events.state.rating-until` > `EvaluationStatusRef.HasTestGrading === true && EvaluationStatusRef.HasEvaluationStarted === true && EvaluationStatusRef.EvaluationUntil >= Date.Now`
+
+***
 ## Meine Absenzen
 * Endpunkte
-  * `GET /Students`
-  * `GET /CrystalReports`
-  * `GET /PresenceTypes`
-  * `PUT /LessonPresences`
+  * GET `/Students/{Id}/LessonAbsences`
+  * GET `/Students/{Id}/LessonIncidents`
+  * GET `/Students/{Id}/LessonDispensations`
+  * GET `/Students/{Id}/TimetableEntries/CurrentSemester?filter.Id=;{LessonIncidents.Id;LessonAbsences.Id}&fields=Id,From,To,EventNumber,EventDesignation,EventManagerInformation`
+  * GET `/CrystalReports`
+  * GET `/PresenceTypes`
+  * GET `/UserSettings/Cst`
+  * PUT `/LessonPresences`
 
 ### Absenzen melden
 * Datepicker
@@ -381,10 +432,13 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 ***
 ## Mein Profil
 * Endpunkte
-  * `GET /Persons/me` (nur ausgefüllte Felder werden angezeigt)
-  * `GET /DropDownItems/StayPermits`
-  * `GET /Students`
-  * `GET /CrystalReports`
+  * GET `Persons/me` (nur ausgefüllte Felder werden angezeigt)
+  * GET `/DropDownItems/StayPermits`
+  * GET `/Students/{Id}/LegalRepresentatives`
+  * GET `/Students/{Id}/ApprenticeshipContracts/Current`
+  * GET `/DropdownItems/StayPermits`
+  * GET `/CrystalReports/AvailableReports`
+  * GET `/UserSettings/Cst`
 * Zugriff:
   * alle eingeloggten Personen
 * Einblenden von Report: `/CrystalReports/AvailableReports/Person?ids={personMasterDataReportId in settings.js}&keys={id}`
@@ -417,7 +471,7 @@ Alle Lektionen pro Lernende werden zusammengefasst. Bsp.: `{"LessonIds":[7395494
 
 ***
 ## Einstellungen
-* Initial load bei Start des Moduls `GET /UserSettings/Cst` speichern in `sessionStorage` mittels Key `userSettings`
+* Initial load bei Start des Moduls GET `/UserSettings/Cst` speichern in `sessionStorage` mittels Key `userSettings`
 * Löst der/die Benutzer/in eine Änderung der `/UserSettings/Cst` aus, wird mittels `PATCH /UserSettings/Cst` und im `sessionsStorage` genau diese Einstellung aktualisiert.
 
 ### Benachrichtigungen abonnieren
