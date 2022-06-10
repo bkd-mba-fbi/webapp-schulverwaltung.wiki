@@ -22,6 +22,12 @@ Absenzbestätigungen
 Reports
 * `personMasterDataReportId` IdBericht des Reports unter Mein Profil (Stammblatt); 0 = kein Report
 * `studentConfirmationReportId` IdBericht des Reports unter Meine Absenzen > Rubrik Offene Absenzen (Entschuldigungsformular); 0 = kein Report
+* `evaluateAbsencesReportId` IdBericht des Reports unter Auswertung (Auswertung der Absenzen)
+* `testsByCourseReportId` IdBericht des Reports unter Tests (Tests pro Fach)
+* `testsBySubscriptionReportId` IdBericht des Reports unter Dossier > Bereich Noten resp. Meine Noten (Tests pro Person)
+
+Gruppen
+* `subscriptionDetailGroupId` IdAnmeldedetail des Anmeldedetails, welches auf dem Modulanlass zur Gruppeneinteilung hinterlegt sein muss
 
 X-Role-Restriction
 * `headerRoleRestriction` Rolle(n), die Requests in den unten aufgeführten Modulen ausführen dürfen. Der X-Role-Restriction Header wird nur anhand des settings.js gesetzt, wenn es einen entsprechenden Eintrag gibt und er nicht bereits im Request gesetzt ist.
@@ -32,3 +38,9 @@ X-Role-Restriction
 
 Benachrichtigungen
 * `notificationRefreshTime` Polling-Intervall
+
+Anlässe
+* `eventlist`
+  * `eventdetail` Link auf die Details des Anlasses
+  * `evaluation` Link auf das Web-Modul "Noten- und Absenzeneingabe"
+  * `statusfilter` ID Status, die in der Liste der Anlässe angezeigt werden
