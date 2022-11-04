@@ -1,0 +1,1 @@
+WIKI: siehe [technisches Wiki der Web App Schulverwaltung](https://fbi-mba-bkd.gitbook.io/fbi/v/technik/web/javascript-modul-webapp-schulverwaltung)
